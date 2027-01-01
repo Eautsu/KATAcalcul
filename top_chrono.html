@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kata-Calcul en ligne — ceintures de calcul mental</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--muted:#5d6678;--line:#d7dce6;--ok:#7b2cbf;--ko:#c0392b;--accent:#1f3f86;
+  --display:'Baloo 2','Trebuchet MS',Arial,sans-serif;--text:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.45}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+header h1{font-family:var(--display);font-size:1.6rem;margin:0;font-weight:800}
+header a{color:var(--accent);font-weight:600}
+header label{margin-left:auto;font-weight:600}
+input,select,button{font:inherit}
+#who{width:11em;border:2px solid var(--ink);border-radius:10px;padding:2px 8px}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+h2{font-family:var(--display);font-size:1.2rem;margin:14px 0 6px}
+.strip{display:flex;flex-wrap:wrap;gap:6px}
+.strip button{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:2px solid var(--ink);background:#fff;cursor:pointer;font-weight:600;font-size:.92rem}
+.strip button i{width:14px;height:14px;border-radius:50%;border:1px solid #333;background:var(--c)}
+.strip button.calc{border-style:dashed}
+.strip button[aria-pressed=true]{background:var(--ink);color:#fff}
+.strip button .st{font-size:.8rem;letter-spacing:1px;color:#b58500}
+.strip button[aria-pressed=true] .st{color:#ffd76a}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;margin:16px 0;overflow:hidden}
+.card.calc{border-style:dashed}
+.card>header{background:var(--c);color:var(--t);border:0;padding:8px 14px;display:flex;align-items:center;gap:12px}
+.card>header h2{margin:0;font-size:1.5rem}
+.card>header .sorte{margin-left:auto;border:2px solid currentColor;border-radius:999px;padding:0 10px;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.body{padding:10px 14px 14px}
+.je{font-weight:700;font-size:1.1rem;margin:0}
+.comp{color:var(--muted);margin:2px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:5px 14px;font-weight:700;cursor:pointer}
+.btn.main{background:var(--ink);color:#fff}
+.modes label{margin-right:10px;white-space:nowrap}
+.best{margin-top:8px;font-size:.95rem}.best .st{letter-spacing:2px;font-size:1.15rem;color:#b58500}
+.hint{color:var(--muted)}
+.run{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.run-head{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.clock{margin-left:auto;font-family:var(--display);font-weight:800;font-size:2.2rem;min-width:4ch;text-align:right}
+.clock.low{color:var(--ko)}
+#hg{margin-left:auto}
+.grid{display:grid;grid-auto-flow:column;gap:8px 22px;margin-top:8px}
+.it{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:1.5rem;padding:3px 6px;border-radius:8px;white-space:nowrap}
+.it .nb{font-size:.75rem;color:var(--muted);min-width:1.4em;text-align:right}
+.it input{width:3.6em;text-align:center;border:2px solid var(--ink);border-radius:10px;padding:0 2px;font-family:var(--display);font-size:1.35rem}
+.it.ok{background:#ece0f7}.it.ko{background:#fbe4e1}
+.it .cor{font-size:1rem;color:var(--ko);font-weight:700}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.res{font-size:1.15rem;font-weight:700}.res .st{font-size:1.7rem;letter-spacing:3px;color:#b58500}
+.tabs{display:flex;gap:6px;margin:4px 0 10px;border-bottom:2px solid var(--ink)}
+.tabs button{border:2px solid var(--ink);border-bottom:0;background:#eef0f5;border-radius:10px 10px 0 0;padding:4px 16px;font-weight:700;cursor:pointer;margin-bottom:-2px}
+.tabs button[aria-selected=true]{background:#fff;padding-bottom:6px}
+.prog{margin-left:auto;font-weight:700}
+.flash{display:flex;justify-content:center;align-items:center;gap:12px;font-family:var(--display);font-size:3.2rem;font-weight:700;margin:18px 0 6px;flex-wrap:wrap}
+.flash input{width:3.2em;text-align:center;border:3px solid var(--ink);border-radius:14px;font-family:var(--display);font-size:3rem;padding:0 4px}
+.flash.ok input{background:#ece0f7;border-color:var(--ok)}.flash.ko input{background:#fbe4e1;border-color:var(--ko)}
+.fb{text-align:center;font-size:1.35rem;font-weight:700;min-height:2em}.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.missed{margin-top:8px;font-family:var(--display);font-size:1.2rem}.missed span{display:inline-block;background:#fbe4e1;border-radius:8px;padding:0 8px;margin:3px 6px 3px 0}
+.leg{margin:8px 0 0;font-size:.92rem}.leg span{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:0 9px;margin-right:4px;font-weight:600;background:#fff}.leg .poin{border-style:dashed;margin-left:8px}
+.note{color:var(--muted);font-size:.9rem;margin-top:24px}
+@media (max-width:760px){.grid{display:flex;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kata-Calcul en ligne</h1>
+  <a href="index.html">← Kata-Calcul : les ceintures</a>
+  <label>Mon pseudo : <input id="who" autocomplete="off" placeholder="ex. Tigre bleu"></label>
+</header>
+<main>
+<p class="hint" style="margin:0">Je choisis ma ceinture. <b>Je m’entraîne</b> : un calcul à la fois, sans chrono, je vois tout de suite si c’est juste. <b>Top Chrono</b> : comme le test en classe, avec les mêmes sortes de calculs, le même nombre et le même temps.</p>
+<p class="leg"><span>trait plein</span> je connais (par cœur) · <span class="poin">pointillés</span> je calcule (une façon de calculer)</p>
+<h2>Ceintures + et −</h2>
+<div class="strip" id="s-plus"></div>
+<h2>Ceintures ×</h2>
+<div class="strip" id="s-fois"></div>
+
+<section class="card" id="card">
+  <header><span id="c-num"></span><h2 id="c-nom"></h2><span class="sorte" id="c-sorte"></span></header>
+  <div class="body">
+    <p class="je" id="c-je"></p>
+    <p class="comp" id="c-comp"></p>
+    <div class="tabs" role="tablist"><button type="button" role="tab" id="tab-e" aria-selected="true">Je m’entraîne</button><button type="button" role="tab" id="tab-t" aria-selected="false">★ Top Chrono</button></div>
+    <div id="p-e">
+    <div class="bar">
+      <button class="btn main" id="e-go" type="button">Commencer</button>
+      <label>Calculs <select id="e-n"><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label>
+      <label>Sorte <select id="e-sorte"></select></label>
+    </div>
+    <div class="best" id="e-best"></div>
+    <div class="run" id="e-run" hidden>
+      <div class="run-head"><b id="e-lab"></b><span class="prog" id="e-prog"></span></div>
+      <div class="flash" id="e-flash"><span id="e-a"></span><input id="e-in" type="text" inputmode="numeric" autocomplete="off" aria-label="ma réponse"><span id="e-b"></span></div>
+      <div class="fb" id="e-fb" aria-live="polite"></div>
+      <div class="foot"><button class="btn main" id="e-ok" type="button">Valider</button><button class="btn" id="e-stop" type="button">Arrêter</button><span class="res" id="e-res"></span><button class="btn" id="e-again" type="button" hidden>Encore une série</button></div>
+    </div>
+    </div>
+    <div id="p-t" hidden>
+    <div class="bar">
+      <button class="btn main" id="go" type="button">Commencer</button>
+      <span class="modes" role="radiogroup" aria-label="Le temps">
+        <label><input type="radio" name="mode" value="c" checked> chrono</label>
+        <label><input type="radio" name="mode" value="s"> sablier (sans chiffres)</label>
+        <label><input type="radio" name="mode" value="l"> sans limite de temps</label>
+      </span>
+    </div>
+    <div class="best" id="best"></div>
+    <div class="run" id="run" hidden>
+      <div class="run-head"><b id="r-lab"></b><span class="clock" id="clock"></span>
+        <svg id="hg" width="46" height="62" viewBox="0 0 46 62" aria-hidden="true"><defs><clipPath id="ct"><path d="M5 4H41L23 31Z"/></clipPath><clipPath id="cb"><path d="M23 31L41 58H5Z"/></clipPath></defs>
+          <rect id="sT" x="0" y="4" width="46" height="27" fill="#d9a441" clip-path="url(#ct)"/><rect id="sB" x="0" y="58" width="46" height="0" fill="#d9a441" clip-path="url(#cb)"/>
+          <path d="M5 4H41L23 31L41 58H5L23 31Z" fill="none" stroke="#1d2433" stroke-width="2.5" stroke-linejoin="round"/><path d="M2 3H44M2 59H44" stroke="#1d2433" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="foot"><button class="btn main" id="stop" type="button">J’ai fini</button><span class="res" id="res"></span><button class="btn" id="again" type="button" hidden>Un autre essai</button></div>
+    </div>
+    </div>
+  </div>
+</section>
+<p class="note">Je m’entraîne : un calcul raté revient plus tard dans la série ; à la fin, je vois combien j’en ai réussi du premier coup et combien de calculs je fais par minute. Aucun compte, aucune donnée envoyée : les étoiles et les séries restent dans ce navigateur, sur cet appareil, sous le pseudo choisi. 3 étoiles = le niveau du test (au plus 2 erreurs dans le temps) ; 2 étoiles = au moins la moitié ; 1 étoile = j’ai essayé.</p>
+</main>
+<script>
+// ---- générateur des tests v6 corrigés (le même que pour les tests imprimés) ----
+// Générateur des tests de ceinture + / − v6, révision du 1er/01/2027 (versions M à T)
+// Même code pour les tests imprimés (build_tests_v6.js) et le Top Chrono en ligne de Kata-Calcul (notion « v6 »).
+// Corrections après la vérification de cohérence du 1er/01/2027 :
+//  - de la Rose à la Violette, chaque test reprend 3 à 6 calculs des ceintures précédentes ;
+//  - la Verte ne contient plus de faits de la Bleue (9 + 5…) et monte aux nombres à trois chiffres (347 + 6) ;
+//  - la Violette passe au format des procédures (14 calculs en 3 min) : les égalités avec « − » ne vont pas dans un test de faits à 12 par minute (Eduscol) ;
+//  - la Noire (table d'addition dans les deux sens) : égalités à trou de l'addition seulement ;
+//  - le nombre ajouté ou enlevé en Verte et en Verte foncée va de 3 à 8 (« un nombre inférieur à 9 » du programme ; + 9 et − 9 sont à la Marron et à la Marron foncée) ;
+//  - la Bleue foncée soustrait aussi des dizaines avec retenue (812 − 30), comme le demande le programme.
+(function (root) {
+  const SPECS = {
+    'Rose': { num: 4, n: 14, chrono: '1 minute 15', comp: 'presque-doubles : 6 + 7 ; 13 − 6 ; … + 8 = 15',
+      spec: [['pd', 's', 4], ['pd', 'tm', 2], ['pd', 'egal', 1], ['pd', 'moins', 2], ['dbl', '', 2], ['mo', '', 1], ['p2', '', 1], ['p10', '', 1]] },
+    'Rouge': { num: 5, n: 21, chrono: '1 minute 45', comp: 'les nombres avec 5 : 5 + 3 ; 8 − 5 ; 5 + … = 9 ; 25 + 5 ; 47 − 5',
+      spec: [['c5', 's', 3], ['c5', 'tm', 2], ['c5', 'moins', 2], ['g5', 's', 4], ['g5', 'tm', 2], ['g5', 'moins', 3], ['pd', 's', 2], ['dbl', '', 2], ['p2', '', 1]] },
+    'Verte claire': { num: 6, n: 21, chrono: '1 minute 45', comp: 'maisons du 10 et du 9 : 7 + … = 10 ; 10 = 3 + … ; 10 − 6 ; 9 = 4 + … ; 9 − 5',
+      spec: [['c10', 'tm', 3], ['c10', 'egal', 3], ['c10', 'moins', 2], ['m9', 'tm', 3], ['m9', 'egal', 3], ['m9', 'moins', 2], ['pd', 's', 2], ['c5', 's', 2], ['dbl', '', 1]] },
+    'Verte': { num: 7, n: 14, chrono: '3 minutes', comp: 'passer la dizaine en avançant : 65 + … = 70 ; 47 + 8 ; 347 + 6 ; 94 = 87 + …',
+      spec: [['cdiz', 'tm', 2], ['cdiz', 'egal', 1], ['pz', '', 4], ['pz3', '', 2], ['cpa', '', 2], ['c10', 'tm', 1], ['g5', 's', 1], ['pd', 's', 1]] },
+    'Verte foncée': { num: 8, n: 14, chrono: '3 minutes', comp: 'passer la dizaine en reculant : 13 − 5 ; 23 − 6 ; 80 − 5 ; 523 − 7 ; 157 − 5',
+      spec: [['pzrf', '', 2], ['pzr', '', 5], ['pzr3', '', 3], ['pzs3', '', 1], ['c10', 'moins', 1], ['g5', 'moins', 1], ['cdiz', 'tm', 1]] },
+    'Bleue': { num: 9, n: 21, chrono: '1 minute 45', comp: 'les trios du pont : 8 + 4 ; 7 + 6 ; … + 6 = 13',
+      spec: [['ble', 's', 8], ['ble', 'tm', 3], ['ble', 'tg', 2], ['ble', 'egal', 2], ['pd', 's', 2], ['c10', 'tm', 2], ['c5', 's', 1], ['dbl', '', 1]] },
+    'Violette': { num: 10, n: 14, chrono: '3 minutes', comp: 'les faits du retour : 13 − 5 ; 15 − 8 ; 14 − … = 6',
+      spec: [['ret', 'moins', 8], ['ret', 'mtm', 3], ['ble', 's', 1], ['m9', 'moins', 1], ['mo', '', 1]] },
+    'Bleue foncée': { num: 11, n: 14, chrono: '3 minutes', comp: 'dizaines et centaines entières : 34 + 20 ; 541 − 20 ; 746 + 80 ; 812 − 30',
+      spec: [['dz', 'd2', 2], ['dz', 'd3', 2], ['dz', 'd3r', 4], ['dz', 'd3m', 2], ['dz', 'd3rm', 2], ['dz', 'c3', 1], ['dz', 'c3m', 1]] },
+    'Noire': { num: 14, n: 21, chrono: '1 minute 45', comp: 'la table d’addition entière, dans les deux sens : 7 + 8 ; … + 4 = 9 ; 15 = 7 + …',
+      spec: [['tab', 's', 9], ['tab', 'tm', 5], ['tab', 'tg', 3], ['tab', 'egal', 4]] },
+  };
+  const BLE = [[3, 8], [3, 9], [4, 7], [4, 8], [4, 9], [5, 7], [5, 8], [5, 9], [6, 8], [6, 9], [7, 9]];   // les cases « Bleue » de la table carrée
+  function make(rnd) {
+    const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), U = n => n % 10, C = n => Math.floor(n / 100);
+    const T = (text, answer, comp, grp, key) => ({ text, answer, comp, grp, key: key || text });
+    // formes de a + b = c : s (a + b = ____), tm (a + ____ = c), tg (____ + b = c), egal (c = a + ____), moins (c - a = ____), mtm (c - ____ = b)
+    function forme(a, b, f, comp, grp, key) { const c = a + b;
+      if (f === 's') return T(`${a} + ${b} = ____`, c, comp, grp, key);
+      if (f === 'tm') return T(`${a} + ____ = ${c}`, b, comp, grp, key);
+      if (f === 'tg') return T(`____ + ${b} = ${c}`, a, comp, grp, key);
+      if (f === 'egal') return T(`${c} = ${a} + ____`, b, comp, grp, key);
+      if (f === 'moins') return T(`${c} - ${a} = ____`, b, comp, grp, key);
+      if (f === 'mtm') return T(`${c} - ____ = ${b}`, a, comp, grp, key); }
+    const swap = (a, b) => rnd() < .5 ? [a, b] : [b, a];
+    const G = {
+      pd: f => { const n = ri(2, 8), [a, b] = swap(n, n + 1); return forme(a, b, f, 'Presque-doubles', 'pd' + f); },
+      dbl: () => { const n = ri(2, 10); return T(`double de ${n} = ____`, 2 * n, 'Double', 'dbl'); },
+      mo: () => { const n = ri(2, 10); return T(`moitié de ${2 * n} = ____`, n, 'Moitié', 'mo'); },
+      p2: () => { if (rnd() < .5) { const a = ri(11, 97); return T(`${a} + 2 = ____`, a + 2, U(a) + 2 >= 10 ? '+2 strict avec passage' : '+2 strict sans passage', 'p2'); }
+        const t = ri(13, 99); return T(`${t} - 2 = ____`, t - 2, U(t) < 2 ? '-2 avec passage' : '-2 sans passage', 'p2'); },
+      p10: () => { if (rnd() < .5) { const a = ri(11, 89); return T(`${a} + 10 = ____`, a + 10, '+10', 'p10'); } const t = ri(21, 99); return T(`${t} - 10 = ____`, t - 10, '-10', 'p10'); },
+      c5: f => { const n = ri(1, 4), [a, b] = swap(5, n);
+        if (f === 'moins') return rnd() < .5 ? T(`${5 + n} - 5 = ____`, n, '−5 sans emprunt', 'c5moins') : T(`${5 + n} - ${n} = ____`, 5, '−5 sans emprunt', 'c5moins');
+        return forme(a, b, f, f === 's' ? '+5 sans passage' : 'TM +5', 'c5' + f); },
+      g5: f => { if (f === 'moins') { let t; do t = ri(15, 99); while (U(t) < 5); return T(`${t} - 5 = ____`, t - 5, '−5 sans emprunt', 'g5moins'); }
+        let a; do a = ri(11, 94); while (U(a) === 0 || U(a) > 5);
+        return f === 'tm' ? T(`____ + 5 = ${a + 5}`, a, 'TM +5', 'g5tm') : T(`${a} + 5 = ____`, a + 5, '+5 sans passage', 'g5s'); },
+      c10: f => { const a = ri(1, 9); return forme(a, 10 - a, f, 'Compléments à 10', 'c10' + f, 'c10' + f + a); },
+      m9: f => { const a = ri(1, 8); return forme(a, 9 - a, f, 'Maison du 9', 'm9' + f, 'm9' + f + a); },
+      cdiz: f => { let a; do a = ri(11, 89); while (U(a) === 0); const D = Math.ceil(a / 10) * 10;
+        return f === 'egal' ? T(`${D} = ${a} + ____`, D - a, 'Complément à la dizaine', 'cdegal') : T(`${a} + ____ = ${D}`, D - a, 'Complément à la dizaine', 'cdtm'); },
+      pz: () => { let a, b; do { b = ri(3, 8); a = ri(21, 89); } while (U(a) === 0 || U(a) + b <= 10 || a + b > 99); return T(`${a} + ${b} = ____`, a + b, 'Passage de la dizaine', 'pz'); },
+      pz3: () => { let a, b; do { b = ri(3, 8); a = ri(101, 989); } while (U(a) === 0 || U(a) + b <= 10 || C(a + b) !== C(a)); return T(`${a} + ${b} = ____`, a + b, 'Passage de la dizaine', 'pz3'); },
+      cpa: () => { let a, t; do { a = ri(21, 89); t = a + ri(3, 8); } while (U(t) >= U(a) || U(t) === 0 || t > 99); return T(`${t} = ${a} + ____`, t - a, 'Complément avec passage', 'cpa'); },
+      pzrf: () => { let t, b; do { b = ri(3, 8); t = ri(11, 18); } while (!(U(t) < b && t - b > 0)); return T(`${t} - ${b} = ____`, t - b, b === 5 ? '−5 avec emprunt' : 'Passage de la dizaine en reculant', 'pzrf'); },
+      pzr: () => { let t, b; do { b = ri(3, 8); t = ri(21, 98); } while (!(U(t) < b)); return T(`${t} - ${b} = ____`, t - b, 'Passage de la dizaine en reculant', 'pzr'); },
+      pzr3: () => { let t, b; do { b = ri(3, 8); t = ri(101, 999); } while (!(U(t) < b && C(t - b) === C(t))); return T(`${t} - ${b} = ____`, t - b, 'Passage de la dizaine en reculant', 'pzr3'); },
+      pzs3: () => { let t, b; do { b = ri(2, 8); t = ri(101, 999); } while (!(U(t) >= b && U(t) - b >= 0)); return T(`${t} - ${b} = ____`, t - b, 'Passage de la dizaine en reculant', 'pzs3'); },
+      ble: f => { const p = BLE[ri(0, BLE.length - 1)], [a, b] = swap(p[0], p[1]); return forme(a, b, f, 'Faits avec passage (pont)', 'ble' + f); },
+      ret: f => { let a, b; do { a = ri(3, 9); b = ri(3, 9); } while (a + b < 11); return forme(a, b, f, 'Soustractions des tables', 'ret' + f); },
+      tab: f => { const a = ri(2, 9), b = ri(2, 9); return forme(a, b, f, 'Table d\'addition', 'tab' + f); },
+      dz: k => { let a, b, op = '+';
+        if (k === 'd2') { do { a = ri(11, 79); b = 10 * ri(2, 6); } while (U(a) === 0 || a + b > 99); }
+        else if (k === 'd3') { do { a = ri(101, 989); b = 10 * ri(2, 8); } while (U(a) === 0 || C(a + b) !== C(a)); }
+        else if (k === 'd3r') { do { a = ri(101, 989); b = 10 * ri(2, 9); } while (U(a) === 0 || C(a + b) === C(a) || a + b > 999); }
+        else if (k === 'd3m') { op = '-'; do { a = ri(121, 999); b = 10 * ri(2, 8); } while (U(a) === 0 || C(a - b) !== C(a)); }
+        else if (k === 'd3rm') { op = '-'; do { a = ri(201, 999); b = 10 * ri(2, 9); } while (U(a) === 0 || C(a - b) === C(a)); }
+        else if (k === 'c3') { do { a = ri(101, 899); b = 100 * ri(2, 7); } while (U(a) === 0 || a + b > 999); }
+        else { op = '-'; do { a = ri(301, 999); b = 100 * ri(2, 7); } while (U(a) === 0 || a - b < 100); }
+        return T(`${a} ${op} ${b} = ____`, op === '+' ? a + b : a - b, 'Dizaines et centaines entières', 'dz' + k); },
+    };
+    return function test(belt) {   // une version : les calculs, sans doublon, puis la grille mélangée
+      const S = SPECS[belt]; if (!S) throw new Error('ceinture inconnue ' + belt);
+      for (let essai = 0; essai < 200; essai++) {
+        const seen = new Set(), items = []; let ok = true;
+        for (const [g, f, n] of S.spec) for (let i = 0; i < n; i++) {
+          let it, t = 0; do { it = G[g](f); t++; } while ((seen.has(it.key) || seen.has(it.text)) && t < 300);
+          if (t >= 300) { ok = false; break; } seen.add(it.key); seen.add(it.text); items.push(it);
+        }
+        if (ok && items.length === S.n) return grille(items, 7);
+      }
+      throw new Error('tirage impossible ' + belt);
+    };
+    function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function grille(items, nrows) {   // colonne par colonne ; pas deux calculs de la même écriture voisins ; chaque écriture répartie entre les colonnes
+      const nb = (i, j) => Math.abs(i % nrows - j % nrows) + Math.abs(Math.floor(i / nrows) - Math.floor(j / nrows)) === 1, ncol = items.length / nrows;
+      const score = arr => { let bad = 0; for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) if (nb(i, j) && arr[i].grp === arr[j].grp) bad += 3;
+        const tot = {}, col = {}; arr.forEach((x, i) => { const c = Math.floor(i / nrows); tot[x.grp] = (tot[x.grp] || 0) + 1; col[x.grp + '|' + c] = (col[x.grp + '|' + c] || 0) + 1; });
+        for (const g in tot) for (let c = 0; c < ncol; c++) bad += Math.floor(Math.abs((col[g + '|' + c] || 0) - tot[g] / ncol)); return bad; };
+      let best = null, bs = 1e9; for (let t = 0; t < 6000; t++) { const a = shuffle(items), s = score(a); if (s < bs) { best = a; bs = s; } if (!s) break; } return best;
+    }
+  }
+  const api = { SPECS, make };
+  if (typeof module !== 'undefined') module.exports = api; else root.TestsV6 = api;
+})(this);
+
+const CMLIB = (() => {
+// ============================================================================
+// Bibliothèque partagée de générateurs d'items — calcul mental CE1
+// ============================================================================
+// Chaque générateur renvoie des items {cat, grp?, comp, text, answer, pair?}
+// où "text" contient "____" à la place du trou.
+//
+// v2 (3/10/2026) — refonte Blanche/Jaune/Orange (pm1, pm10, ±2, doubles/moitiés).
+// v3 (11/11/2026) — parcours + / − complet (programmation v4.1) :
+//   tables +N à passage contrôlé (stricte, terme manquant, soustraction),
+//   compléments à 10, complément à la dizaine, passer la dizaine, complément
+//   avec passage, dizaines et centaines entières, passer la dizaine en
+//   reculant, ajouter / soustraire 9, 19, 29.
+//   Le champ "comp" porte le nom de compétence de l'outil d'analyse
+//   (« +5 avec passage », « TM +5 », « −5 sans emprunt », « Compléments à 10 »…).
+// ============================================================================
+
+let _rng = Math.random;
+function setSeed(seed) {
+  if (seed === undefined || seed === null) { _rng = Math.random; return; }
+  let h = 1779033703 ^ String(seed).length;
+  for (const ch of String(seed)) { h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); h = (h << 13) | (h >>> 19); }
+  let a = h >>> 0;
+  _rng = function () { // mulberry32
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rnd = () => _rng();
+const randInt = (min, max) => min + Math.floor(rnd() * (max - min + 1));
+const pick = arr => arr[Math.floor(rnd() * arr.length)];
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const resolveOp = op => (op === "+" || op === "-") ? op : (rnd() < 0.5 ? "+" : "-");
+function randWithUnits(min, max, units) {
+  const pool = []; for (let n = min; n <= max; n++) if (units.includes(n % 10)) pool.push(n);
+  if (!pool.length) throw new Error(`Aucun nombre entre ${min} et ${max} avec unités ${units}`);
+  return pick(pool);
+}
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const MINUS = "−";   // signe moins des noms de compétences de l'outil d'analyse
+
+// ---------------------------------------------------------------- ±1, ±10
+function genPm1(count, opts = {}) {
+  const { min = 10, max = 69, op = "random", passage } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    const o = resolveOp(op); let n;
+    if (passage === true) n = o === "+" ? randWithUnits(min, Math.min(max, 89), [9]) : randWithUnits(Math.max(min, 20), max, [0]);
+    else if (passage === false) n = o === "+" ? randWithUnits(min, max, [0, 1, 2, 3, 4, 5, 6, 7, 8]) : randWithUnits(min, max, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    else n = randInt(min, max);
+    const pass1 = o === "+" ? n % 10 === 9 : n % 10 === 0;
+    items.push({ cat: "pm1", grp: `pm1${o}`, comp: `${o}1 ${pass1 ? "avec" : "sans"} passage`, text: `${n} ${o} 1 = ____`, answer: o === "+" ? n + 1 : n - 1 });
+  }
+  return items;
+}
+function genPm10(count, opts = {}) {
+  const { min = 10, max = 89, op = "random" } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    const o = resolveOp(op);
+    const n = o === "+" ? randInt(min, Math.min(max, 89)) : randInt(Math.max(min, 10), max);
+    items.push({ cat: "pm10", grp: `pm10${o}`, comp: `${o}10`, text: `${n} ${o} 10 = ____`, answer: o === "+" ? n + 10 : n - 10 });
+  }
+  return items;
+}
+// ---------------------------------------------------------------- ±2 (Jaune)
+function genPm2Stricte(count, opts = {}) {
+  const { min = 10, max = 97, passage } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    const units = passage === true ? [8, 9] : passage === false ? [0, 1, 2, 3, 4, 5, 6, 7] : range(0, 9);
+    const n = randWithUnits(min, Math.min(max, 97), units);
+    items.push({ cat: "pm2_stricte", comp: `+2 strict ${n % 10 >= 8 ? "avec" : "sans"} passage`, text: `${n} + 2 = ____`, answer: n + 2 });
+  }
+  return items;
+}
+function genPm2TermeManquant(count, opts = {}) {
+  const { min = 12, max = 99, passage, position = "random" } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    const units = passage === true ? [0, 1] : passage === false ? [2, 3, 4, 5, 6, 7, 8, 9] : range(0, 9);
+    const t = randWithUnits(min, max, units);
+    let pos = Array.isArray(position) ? position[i % position.length] : position;
+    if (pos === "random") pos = rnd() < 0.5 ? "gauche" : "droite";
+    items.push({ cat: "pm2_tm", comp: `+2 terme manquant ${t % 10 <= 1 ? "avec" : "sans"} passage`, text: pos === "gauche" ? `____ + 2 = ${t}` : `2 + ____ = ${t}`, answer: t - 2 });
+  }
+  return items;
+}
+function genPm2Soustraction(count, opts = {}) {
+  const { min = 12, max = 99, passage } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    const units = passage === true ? [0, 1] : passage === false ? [2, 3, 4, 5, 6, 7, 8, 9] : range(0, 9);
+    const t = randWithUnits(min, max, units);
+    items.push({ cat: "pm2_sa", comp: `-2 ${t % 10 <= 1 ? "avec" : "sans"} passage`, text: `${t} - 2 = ____`, answer: t - 2 });
+  }
+  return items;
+}
+// ---------------------------------------------------------------- doubles / moitiés (Orange)
+function doubleItem(n, forme = "addition") {
+  return { cat: "doubles", comp: "Double", text: forme === "mot" ? `double de ${n} = ____` : `${n} + ${n} = ____`, answer: n * 2, pair: `dm${n}` };
+}
+function moitieItem(p) { return { cat: "moitie", comp: "Moitié", text: `moitié de ${p} = ____`, answer: p / 2, pair: `dm${p / 2}` }; }
+const genDoublesFixes = (count, opts = {}) => (opts.values || []).map(n => doubleItem(n, opts.forme));
+const genMoitiesFixes = (count, opts = {}) => (opts.of || []).map(p => moitieItem(p));
+function genDoubleMoitieAlea(count, opts = {}) {
+  const { values = [2, 3, 4, 5, 6, 7, 10], types, forme = "addition" } = opts;
+  return shuffle(values).slice(0, count).map((n, i) => {
+    let t = types ? types[i] : "random"; if (t === "random") t = rnd() < 0.5 ? "double" : "moitie";
+    return t === "double" ? doubleItem(n, forme) : moitieItem(n * 2);
+  });
+}
+
+// ================================================================ v3 : parcours + / − complet
+// ---- tables +N (Rose +5, Bleue +3/+4, Marron +6/+7, Violette +8/+9), nombres à 2 chiffres ----
+// passage : true = on franchit la dizaine (unités ≥ 10 − N), false = non
+function genTableNStricte(count, opts = {}) {
+  const { N, passage } = opts, items = [];
+  const units = passage ? range(10 - N, 9) : range(0, 9 - N);
+  for (let i = 0; i < count; i++) {
+    const n = randWithUnits(10, 99 - N, units);
+    items.push({ cat: `t${N}s`, grp: "s", comp: `+${N} ${passage ? "avec" : "sans"} passage`, text: `${n} + ${N} = ____`, answer: n + N });
+  }
+  return items;
+}
+// terme manquant : "____ + N = t" (gauche) ou "N + ____ = t" (droite) ; passage ⇔ unités de t < N
+function genTableNTM(count, opts = {}) {
+  const { N, passage, position = ["gauche", "droite"] } = opts, items = [];
+  const units = passage ? range(0, N - 1) : range(N, 9);
+  for (let i = 0; i < count; i++) {
+    const t = randWithUnits(10 + N, 99, units);
+    const pos = Array.isArray(position) ? position[i % position.length] : position;
+    items.push({ cat: `t${N}tm`, grp: "tm", comp: `TM +${N}`, text: pos === "gauche" ? `____ + ${N} = ${t}` : `${N} + ____ = ${t}`, answer: t - N });
+  }
+  return items;
+}
+// soustraction associée : "t - N = ____" ; emprunt ⇔ unités de t < N
+function genTableNSA(count, opts = {}) {
+  const { N, passage } = opts, items = [];
+  const units = passage ? range(0, N - 1) : range(N, 9);
+  for (let i = 0; i < count; i++) {
+    const t = randWithUnits(10 + N, 99, units);
+    items.push({ cat: `t${N}sa`, grp: "sa", comp: `${MINUS}${N} ${passage ? "avec" : "sans"} emprunt`, text: `${t} - ${N} = ____`, answer: t - N });
+  }
+  return items;
+}
+// ---- faits de la table +N à un chiffre (programme : « 4 + … = 12 ; 5 + 3 = … »), 11/11 ----
+// forme : "s" (8 + 5 = ____), "tm" (____ + 5 = 13 / 5 + ____ = 13), "sa" (13 - 5 = ____) ; passage (défaut) : résultat entre 11 et N + 9, sinon inférieur à 10
+function genFaitsN(count, opts = {}) {
+  const { N, forme = "s", passage = true, position = ["gauche", "droite"] } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    const a = passage ? randInt(Math.max(2, 11 - N), 9) : randInt(1, 9 - N), t = a + N, pass = t > 10;   // passage : résultat au-delà de 10 (7 + 5 = 12) ; sinon en dessous de 10 (3 + 5 = 8)
+    if (forme === "s") items.push({ cat: `f${N}s`, grp: "s", comp: `+${N} ${pass ? "avec" : "sans"} passage`, text: `${a} + ${N} = ____`, answer: t, fait: `${N}:${a}` });
+    else if (forme === "tm") { const pos = position[i % position.length];
+      items.push({ cat: `f${N}tm`, grp: "tm", comp: `TM +${N}`, text: pos === "gauche" ? `____ + ${N} = ${t}` : `${N} + ____ = ${t}`, answer: a, fait: `${N}:${a}` }); }
+    else items.push({ cat: `f${N}sa`, grp: "sa", comp: `${MINUS}${N} ${t >= 10 && t % 10 < N ? "avec" : "sans"} emprunt`, text: `${t} - ${N} = ____`, answer: a, fait: `${N}:${a}` });
+  }
+  return items;
+}
+// ---- Verte claire v6 (31/12/2026) : la maison du 9, trois écritures, sans répéter un nombre dans une même écriture ----
+function genMaison9(count, opts = {}) {
+  const { forme = "tm" } = opts;
+  return shuffle(range(1, 8)).slice(0, count).map(a => {
+    const text = forme === "tm" ? `${a} + ____ = 9` : forme === "egal" ? `9 = ${a} + ____` : `9 - ${a} = ____`;
+    return { cat: `m9${forme}`, comp: "Maison du 9", text, answer: 9 - a };
+  });
+}
+// ---- Rouge : compléments à 10, trois écritures, sans répéter un nombre dans une même écriture ----
+function genComplement10(count, opts = {}) {
+  const { forme = "tm" } = opts;
+  return shuffle(range(1, 9)).slice(0, count).map(a => {
+    const text = forme === "tm" ? `${a} + ____ = 10` : forme === "egal" ? `10 = ${a} + ____` : `10 - ${a} = ____`;
+    return { cat: `c10${forme}`, comp: "Compléments à 10", text, answer: 10 - a };
+  });
+}
+// ---- Verte : complément à la dizaine supérieure (65 + ____ = 70 ; 70 = 65 + ____) ----
+function genComplementDizaine(count, opts = {}) {
+  const { forme = "tm" } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    const a = randWithUnits(11, 89, range(1, 9)), D = Math.ceil(a / 10) * 10;
+    items.push({ cat: `cd${forme}`, grp: "cd", comp: "Complément à la dizaine", text: forme === "tm" ? `${a} + ____ = ${D}` : `${D} = ${a} + ____`, answer: D - a });
+  }
+  return items;
+}
+// ---- Verte : passer la dizaine en avançant (47 + 8 = ____), b entre bmin et bmax ----
+function genPasserDizaine(count, opts = {}) {
+  const { bmin = 3, bmax = 9 } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    let a, b; do { b = randInt(bmin, bmax); a = randInt(11, 89); } while (a % 10 + b <= 10 || a % 10 === 0 || a + b > 99);
+    items.push({ cat: "pz", comp: "Passage de la dizaine", text: `${a} + ${b} = ____`, answer: a + b });
+  }
+  return items;
+}
+// ---- Verte : complément avec passage (94 = 87 + ____) ----
+function genComplementPassage(count, opts = {}) {
+  const items = [];
+  for (let i = 0; i < count; i++) {
+    let a, t; do { a = randInt(12, 89); t = a + randInt(3, 9); } while (t % 10 >= a % 10 || t % 10 === 0 || t > 99);
+    items.push({ cat: "cpa", comp: "Complément avec passage", text: `${t} = ${a} + ____`, answer: t - a });
+  }
+  return items;
+}
+// ---- Bleue foncée : dizaines et centaines entières, sans franchir la centaine (ni le millier) ----
+// kind : "d2" (34 + 20), "d3" (234 + 60), "d3m" (541 - 20), "d3r" (746 + 80, franchit la centaine), "d3rm" (812 - 30), "c3" (354 + 500), "c3m" (762 - 300)
+function genDizCent(count, opts = {}) {
+  const { kind = "d3" } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    let a, b, op = "+";
+    if (kind === "d2") { do { a = randWithUnits(11, 79, range(1, 9)); b = 10 * randInt(2, 6); } while (a + b > 99); }
+    else if (kind === "d3") { do { a = randInt(101, 989); b = 10 * randInt(2, 8); } while (a % 10 === 0 || Math.floor(a / 100) !== Math.floor((a + b) / 100)); }
+    else if (kind === "d3m") { op = "-"; do { a = randInt(121, 999); b = 10 * randInt(2, 8); } while (a % 10 === 0 || Math.floor(a / 100) !== Math.floor((a - b) / 100)); }
+    else if (kind === "d3r") { do { a = randInt(101, 889); b = 10 * randInt(2, 8); } while (a % 10 === 0 || Math.floor(a / 100) === Math.floor((a + b) / 100) || a + b > 999); }
+    else if (kind === "d3rm") { op = "-"; do { a = randInt(201, 989); b = 10 * randInt(2, 8); } while (a % 10 === 0 || Math.floor(a / 100) === Math.floor((a - b) / 100)); }
+    else if (kind === "c3") { do { a = randInt(101, 499); b = 100 * randInt(2, 5); } while (a % 10 === 0 || a + b > 999); }
+    else { op = "-"; do { a = randInt(401, 989); b = 100 * randInt(2, 6); } while (a % 10 === 0 || a - b < 100); }
+    items.push({ cat: `dc${kind}`, comp: "Dizaines et centaines entières", text: `${a} ${op} ${b} = ____`, answer: op === "+" ? a + b : a - b });
+  }
+  return items;
+}
+// ---- Noire : passer la dizaine en reculant (23 - 6 ; 523 - 7) ----
+function genPasserDizaineReculant(count, opts = {}) {
+  const { trois = false, sans = false, bmin = 3, bmax = 9 } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    let a, b; do { b = randInt(bmin, bmax); a = trois ? randInt(110, 989) : randInt(20, 99); } while ((sans ? a % 10 < b || a % 10 === b : a % 10 >= b) || (trois && Math.floor(a / 100) !== Math.floor((a - b) / 100)));
+    items.push({ cat: sans ? "pzr3s" : trois ? "pzr3" : "pzr", comp: "Passage de la dizaine en reculant", text: `${a} - ${b} = ____`, answer: a - b });
+  }
+  return items;
+}
+// ---- Dorée : ajouter 9, 19, 29 ; soustraire 9 (le nombre de départ ne finit pas par 0 ni 1) ----
+function genNeufs(count, opts = {}) {
+  const { k = 9, op = "+", trois = false } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    let a; do { a = trois ? (op === "+" ? randInt(102, 999 - k) : randInt(112, 989)) : (op === "+" ? randInt(12, 99 - k) : randInt(22, 99)); } while (a % 10 <= 1);
+    items.push({ cat: `nf${op}${k}${trois ? "c" : ""}`, comp: "Ajouter ou soustraire 9, 19, 29", text: `${a} ${op} ${k} = ____`, answer: op === "+" ? a + k : a - k });
+  }
+  return items;
+}
+
+
+// ================================================================ v4 (14/11/2026) : programmation v5, faits regroupés par stratégie
+// Chaque fait porte une clé "fait" = ses deux termes triés (8 + 5, 13 − 5 et 5 + … = 13 → "5:8") : un même fait une seule fois par version.
+const faitKey = (a, b) => `${Math.min(a, b)}:${Math.max(a, b)}`;
+let _usedFaits = new Set();   // faits déjà tirés dans la version en cours (remis à zéro par buildItemsFromSpec)
+const takeFait = k => { if (_usedFaits.has(k)) return false; _usedFaits.add(k); return true; };
+// écrit un fait a + b = t sous une forme : s (a + b), tm (… + b = t), egal (t = a + …), sa (t − b), sar (t − … = a)
+function faitText(a, b, forme) {
+  const t = a + b;
+  if (forme === "s") return { text: `${a} + ${b} = ____`, answer: t };
+  if (forme === "tm") return { text: `____ + ${b} = ${t}`, answer: a };
+  if (forme === "egal") return { text: `${t} = ${b} + ____`, answer: a };
+  if (forme === "sa") return { text: `${t} - ${b} = ____`, answer: a };
+  return { text: `${t} - ____ = ${a}`, answer: b };
+}
+// K6 : presque-doubles n + (n + 1), dans un ordre ou dans l'autre ; n entre nmin et nmax
+function genPresqueDoubles(count, opts = {}) {
+  const { forme = "s", nmin = 2, nmax = 9 } = opts, items = [];
+  for (const n of shuffle(range(nmin, nmax))) {
+    if (items.length >= count) break;
+    if (!takeFait(faitKey(n, n + 1))) continue;
+    const [a, b] = rnd() < 0.5 ? [n, n + 1] : [n + 1, n];
+    items.push({ cat: `pd${forme}`, grp: forme, comp: "Presque-doubles", ...faitText(a, b, forme), fait: faitKey(a, b) });
+  }
+  return items;
+}
+// K7 / K8 / K10 : faits à un chiffre ; "ajoute" = le nombre ajouté (b) ; passage : true (a + b > 10), false (a + b < 10), undefined (les deux, a + b ≠ 10)
+function genFaits(count, opts = {}) {
+  const { ajoute = range(2, 9), passage = true, forme = "s", comp = "Faits avec passage", cat = "fp" } = opts, items = [];
+  const fs = Array.isArray(forme) ? forme : [forme];
+  const pool = [];
+  for (const b of ajoute) for (let a = 2; a <= 9; a++) { const t = a + b; if (t === 10 || (passage === true && t <= 10) || (passage === false && t >= 10)) continue; pool.push([a, b]); }
+  for (const [a, b] of shuffle(pool)) {
+    if (items.length >= count) break;
+    if (!takeFait(faitKey(a, b))) continue;
+    const f = fs[items.length % fs.length];
+    items.push({ cat: `${cat}${f}`, grp: f, comp, ...faitText(a, b, f), fait: faitKey(a, b) });
+  }
+  return items;
+}
+// C5 : somme ou différence de deux nombres à deux chiffres ; passage (de la dizaine) true / false
+function genSommeDiff(count, opts = {}) {
+  const { op = "+", passage = false } = opts, items = [];
+  for (let i = 0; i < count; i++) {
+    let a, b, g = 0;
+    if (op === "+") do { a = randInt(12, 79); b = randInt(11, 59); g++; } while (g < 999 && (a + b > 99 || a % 10 === 0 || b % 10 === 0 || ((a % 10 + b % 10 > 10) !== passage) || a % 10 + b % 10 === 10));
+    else do { a = randInt(31, 98); b = randInt(11, a - 11); g++; } while (g < 999 && (a % 10 === 0 || b % 10 === 0 || ((a % 10 < b % 10) !== passage) || a % 10 === b % 10));
+    items.push({ cat: `sd${op}${passage ? "p" : ""}`, grp: op, comp: op === "+" ? `Somme de deux nombres ${passage ? "avec" : "sans"} passage` : `Différence de deux nombres ${passage ? "avec" : "sans"} emprunt`,
+      text: `${a} ${op === "+" ? "+" : "-"} ${b} = ____`, answer: op === "+" ? a + b : a - b });
+  }
+  return items;
+}
+
+// ================================================================ parcours × (16/11/2026)
+// table × N : formes "p" (a × N ou N × a), "tm" (… × N = p ou N × … = p), "egal" (p = N × …) ; a pris dans "facteurs" sans répéter un fait dans une même forme
+const _usedMul = new Set();
+function genTableMul(count, opts = {}) {
+  const { N, forme = "p", facteurs = range(2, 10), comp = `Table × ${N}` } = opts, items = [];
+  for (const a of shuffle(facteurs)) {
+    if (items.length >= count) break;
+    const key = `${forme}:${Math.min(a, N)}x${Math.max(a, N)}`; if (_usedMul.has(key)) continue; _usedMul.add(key);
+    if (!takeFait(`m${forme}:${Math.min(a, N)}x${Math.max(a, N)}`)) continue;
+    const p = a * N, gauche = rnd() < 0.5;
+    const text = forme === "p" ? (gauche ? `${a} × ${N} = ____` : `${N} × ${a} = ____`) : forme === "tm" ? (gauche ? `____ × ${N} = ${p}` : `${N} × ____ = ${p}`) : `${p} = ${N} × ____`;
+    items.push({ cat: `m${N}${forme}`, grp: forme, comp, text, answer: forme === "p" ? p : a, fait: `m${forme}:${Math.min(a, N)}x${Math.max(a, N)}` });
+  }
+  return items;
+}
+// doubles étendus (11 à 15 ; 20 à 50 de 5 en 5) et moitiés étendues (pairs jusqu'à 30, dizaines, centaines)
+function genDoublesEtendus(count, opts = {}) {
+  const { values = [11, 12, 13, 14, 15, 20, 25, 30, 35, 40, 45, 50] } = opts;
+  return shuffle(values).filter(n => takeFait(`de${n}`)).slice(0, count).map(n => ({ cat: "de", grp: "de", comp: "Doubles et moitiés étendus", text: `double de ${n} = ____`, answer: 2 * n }));
+}
+function genMoitiesEtendues(count, opts = {}) {
+  const { sorte = "pairs" } = opts;
+  const pool = sorte === "pairs" ? range(11, 15).map(n => 2 * n) : sorte === "dizaines" ? [30, 50, 70, 90, 110, 130, 150, 170, 190] : sorte === "dizainesP" ? [40, 60, 80, 120, 140, 160, 180] : [200, 300, 400, 500, 600, 700, 800, 900, 1000];
+  return shuffle(pool).filter(n => takeFait(`me${n}`)).slice(0, count).map(n => ({ cat: `me${sorte}`, grp: sorte, comp: "Doubles et moitiés étendus", text: `moitié de ${n} = ____`, answer: n / 2 }));
+}
+// × 10 d'un nombre < 100 : "p" (34 × 10, 10 × 34), "tm" (… × 10 = 560)
+function genFois10(count, opts = {}) {
+  const { forme = "p", min = 2, max = 99 } = opts, items = [];
+  for (let g = 0; items.length < count && g < 999; g++) {
+    const n = randInt(min, max); if (!takeFait(`x10:${n}`)) continue;
+    const text = forme === "p" ? (rnd() < 0.5 ? `${n} × 10 = ____` : `10 × ${n} = ____`) : `____ × 10 = ${n * 10}`;
+    items.push({ cat: `x10${forme}`, grp: forme, comp: "Multiplier par 10", text, answer: forme === "p" ? n * 10 : n });
+  }
+  return items;
+}
+// multiples de 25 jusqu'à 100 : produit, terme manquant, compter de 25 en 25
+function genMult25(count, opts = {}) {
+  const { forme = "p" } = opts, items = [];
+  const pool = forme === "p" ? [1, 2, 3, 4].flatMap(k => [`${k} × 25 = ____|${k * 25}`, `25 × ${k} = ____|${k * 25}`]).filter(t => !t.startsWith("1 ×") && !t.startsWith("25 × 1 "))
+    : forme === "tm" ? [2, 3, 4].flatMap(k => [`____ × 25 = ${k * 25}|${k}`, `${k * 25} = ____ × 25|${k}`])
+    : ["25 + 25 = ____|50", "50 + 25 = ____|75", "75 + 25 = ____|100", "100 - 25 = ____|75", "75 - 25 = ____|50", "50 + ____ = 100|50", "25 + ____ = 100|75", "100 - 50 = ____|50"];
+  for (const t of shuffle(pool)) { if (items.length >= count) break; if (!takeFait(`25:${t}`)) continue; const [text, a] = t.split("|"); items.push({ cat: `25${forme}`, grp: forme, comp: "Multiples de 25", text, answer: +a }); }
+  return items;
+}
+// distributivité : (dizaine + u) × b, b de 2 à bmax ; produit ≤ pmax
+function genDistributivite(count, opts = {}) {
+  const { bs = [2, 3, 4, 5], dmin = 11, dmax = 19, pmax = 100 } = opts, items = [];
+  for (let g = 0; items.length < count && g < 2999; g++) {
+    const a = randInt(dmin, dmax), b = bs[randInt(0, bs.length - 1)]; if (a % 10 === 0 || a * b > pmax || !takeFait(`dis:${a}x${b}`)) continue;
+    items.push({ cat: `dis${b}`, grp: rnd() < 0.5 ? "g" : "d", comp: "Distributivité", text: rnd() < 0.5 ? `${a} × ${b} = ____` : `${b} × ${a} = ____`, answer: a * b });
+  }
+  return items;
+}
+const GENERATORS = {
+  mul: genTableMul, de: genDoublesEtendus, me: genMoitiesEtendues, x10: genFois10, m25: genMult25, dis: genDistributivite,
+  pm1: genPm1, pm10: genPm10, pm2_stricte: genPm2Stricte, pm2_tm: genPm2TermeManquant, pm2_sa: genPm2Soustraction,
+  double_fixe: genDoublesFixes, moitie_fixe: genMoitiesFixes, dm_alea: genDoubleMoitieAlea,
+  tN_faits: genFaitsN, tN_stricte: genTableNStricte, tN_tm: genTableNTM, tN_sa: genTableNSA,
+  c10: genComplement10, m9: genMaison9, cdiz: genComplementDizaine, pz: genPasserDizaine, cpa: genComplementPassage,
+  dizcent: genDizCent, pzr: genPasserDizaineReculant, neufs: genNeufs,
+  v6: (count, o = {}) => { const it = TestsV6.make(rnd)(o.belt); if (it.length !== count) throw new Error("v6 " + o.belt); return it.map(x => ({ ...x, cat: x.grp, text: x.text.replace(/ -( |$)/g, " −$1") })); },
+  pd: genPresqueDoubles, faits: genFaits, sd: genSommeDiff, dbl: (count, o = {}) => shuffle(o.values || range(2, 10)).filter(n => takeFait(faitKey(n, n))).slice(0, count).map(n => ({ ...doubleItem(n, o.forme), fait: faitKey(n, n) })), mo: (count, o = {}) => shuffle(o.values || range(2, 10)).slice(0, count).map(n => moitieItem(2 * n)),
+};
+function buildItemsFromSpec(spec) {
+  let items = []; _usedFaits = new Set(); _usedMul.clear();
+  for (const s of spec) {
+    if (!s.count) continue;
+    const gen = GENERATORS[s.notion]; if (!gen) throw new Error(`Notion inconnue : ${s.notion}`);
+    items = items.concat(gen(s.count, s.opts || {}));
+  }
+  return items;
+}
+// Grille remplie colonne par colonne : pas deux items de même type voisins (ligne ou colonne), ni une paire double/moitié
+function shuffleGrid(items, nrows = 7, maxTries = 20000) {
+  const nb = (i, j) => Math.abs(i % nrows - j % nrows) + Math.abs(Math.floor(i / nrows) - Math.floor(j / nrows)) === 1;
+  // 11/11 : on évite aussi qu'un type de calcul se concentre dans une colonne (effet d'ordre : les derniers calculs sont moins souvent atteints)
+  const ncol = Math.ceil(items.length / nrows), G = x => x.grp || x.cat;
+  const score = arr => { let bad = 0; for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) { if (!nb(i, j)) continue;
+      if (G(arr[i]) === G(arr[j])) bad++; if (arr[i].pair && arr[i].pair === arr[j].pair) bad += 10; }
+    const tot = {}, col = {}; arr.forEach((x, i) => { const g = G(x), c = Math.floor(i / nrows); tot[g] = (tot[g] || 0) + 1; col[g + "|" + c] = (col[g + "|" + c] || 0) + 1; });
+    for (const g in tot) for (let c = 0; c < ncol; c++) { const d = Math.abs((col[g + "|" + c] || 0) - tot[g] / ncol); bad += Math.floor(d); }
+    return bad; };
+  let best = null, bs = Infinity;
+  for (let t = 0; t < maxTries; t++) { const arr = shuffle(items), s = score(arr); if (s < bs) { best = arr; bs = s; } if (s === 0) break; }
+  return best;
+}
+
+
+return { setSeed, buildItemsFromSpec, shuffleGrid };
+})();
+const BELTS = [{k:"1",num:1,x:false,nom:"Blanche",calc:false,je:"J’ajoute et j’enlève 1 et 10.",comp:"+1, −1, +10, −10",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#ffffff",dark:false,spec:[{"notion":"pm1","count":2,"opts":{"min":10,"max":98,"op":"+","passage":false}},{"notion":"pm1","count":2,"opts":{"min":10,"max":98,"op":"+","passage":true}},{"notion":"pm1","count":1,"opts":{"min":10,"max":99,"op":"-","passage":false}},{"notion":"pm1","count":3,"opts":{"min":10,"max":99,"op":"-","passage":true}},{"notion":"pm10","count":3,"opts":{"min":10,"max":89,"op":"+"}},{"notion":"pm10","count":3,"opts":{"min":11,"max":99,"op":"-"}}]},
+{k:"2",num:2,x:false,nom:"Jaune",calc:false,je:"J’ajoute et j’enlève 2. Je trouve le nombre caché.",comp:"+2, −2, terme manquant +2",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#f4d03f",dark:false,spec:vi => [
+    { notion: "pm1", count: 1, opts: { min: 10, max: 98, op: vi % 2 ? "-" : "+", passage: false } },
+    { notion: "pm10", count: 1, opts: { min: 11, max: 89, op: vi % 2 ? "+" : "-" } },
+    { notion: "pm2_stricte", count: 2, opts: { min: 10, max: 97, passage: false } },
+    { notion: "pm2_stricte", count: 2, opts: { min: 10, max: 89, passage: true } },
+    { notion: "pm2_tm", count: 2, opts: { min: 12, max: 99, passage: false, position: ["gauche", "droite"] } },
+    { notion: "pm2_tm", count: 2, opts: { min: 20, max: 91, passage: true, position: ["droite", "gauche"] } },
+    { notion: "pm2_sa", count: 2, opts: { min: 12, max: 99, passage: false } },
+    { notion: "pm2_sa", count: 2, opts: { min: 20, max: 91, passage: true } },
+  ]},
+{k:"3",num:3,x:false,nom:"Orange",calc:false,je:"Je connais les doubles et les moitiés.",comp:"doubles et moitiés",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#f39c12",dark:false,spec:vi => [
+    { notion: "pm1", count: 1, opts: { min: 10, max: 98, op: vi % 2 ? "-" : "+", passage: false } },
+    { notion: "pm10", count: 1, opts: { min: 11, max: 89, op: vi % 2 ? "+" : "-" } },
+    { notion: "pm2_stricte", count: 1, opts: { min: 10, max: 89, passage: true } },
+    { notion: "pm2_tm", count: 1, opts: { min: 20, max: 91, passage: true, position: [vi % 2 ? "droite" : "gauche"] } },
+    { notion: "pm2_sa", count: 1, opts: { min: 20, max: 91, passage: true } },
+    { notion: "double_fixe", count: 3, opts: { values: [9, 8, 1], forme: "mot" } },
+    { notion: "moitie_fixe", count: 3, opts: { of: [18, 16, 2] } },
+    { notion: "dm_alea", count: 3, opts: { values: [2, 3, 4, 5, 6, 7, 10], types: ["double", "moitie", "random"], forme: "mot" } },
+  ]},
+{k:"4",num:4,x:false,nom:"Rose",calc:false,je:"Je connais les presque-doubles : le double, et 1 de plus.",comp:"presque-doubles : 6 + 7 ; 13 − 6 ; … + 8 = 15",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#f5a3c7",dark:false,spec:[{"notion":"v6","count":14,"opts":{"belt":"Rose"}}]},
+{k:"5",num:5,x:false,nom:"Rouge",calc:false,je:"Je connais les nombres avec 5 : 6 à 9, c’est 5 et encore ; puis les grands nombres.",comp:"les nombres avec 5 : 5 + 3 ; 8 − 5 ; 5 + … = 9 ; 25 + 5 ; 47 − 5",n:21,sec:105,chrono:"1 minute 45",apres:"après l’Orange",col:"#e74c3c",dark:false,spec:[{"notion":"v6","count":21,"opts":{"belt":"Rouge"}}]},
+{k:"6",num:6,x:false,nom:"Verte claire",calc:false,je:"Je connais la maison du 10 et la maison du 9.",comp:"maisons du 10 et du 9 : 7 + … = 10 ; 10 = 3 + … ; 10 − 6 ; 9 = 4 + … ; 9 − 5",n:21,sec:105,chrono:"1 minute 45",apres:"",col:"#a9dfbf",dark:false,spec:[{"notion":"v6","count":21,"opts":{"belt":"Verte claire"}}]},
+{k:"7",num:7,x:false,nom:"Verte",calc:true,je:"Je passe la dizaine en avançant.",comp:"passer la dizaine en avançant : 65 + … = 70 ; 47 + 8 ; 347 + 6 ; 94 = 87 + …",n:14,sec:180,chrono:"3 minutes",apres:"",col:"#52be80",dark:false,spec:[{"notion":"v6","count":14,"opts":{"belt":"Verte"}}]},
+{k:"8",num:8,x:false,nom:"Verte foncée",calc:true,je:"Je passe la dizaine en reculant.",comp:"passer la dizaine en reculant : 13 − 5 ; 23 − 6 ; 80 − 5 ; 523 − 7 ; 157 − 5",n:14,sec:180,chrono:"3 minutes",apres:"après la Verte",col:"#1e6b3a",dark:true,spec:[{"notion":"v6","count":14,"opts":{"belt":"Verte foncée"}}]},
+{k:"9",num:9,x:false,nom:"Bleue",calc:false,je:"Je connais les trios du pont : je fais 10 d’abord.",comp:"les trios du pont : 8 + 4 ; 7 + 6 ; … + 6 = 13",n:21,sec:105,chrono:"1 minute 45",apres:"après la Verte et la Rose",col:"#5dade2",dark:false,spec:[{"notion":"v6","count":21,"opts":{"belt":"Bleue"}}]},
+{k:"10",num:10,x:false,nom:"Violette",calc:false,je:"Je retrouve les soustractions avec passage grâce aux trios.",comp:"les faits du retour : 13 − 5 ; 15 − 8 ; 14 − … = 6",n:14,sec:180,chrono:"3 minutes",apres:"après la Verte foncée et la Bleue",col:"#8e44ad",dark:true,spec:[{"notion":"v6","count":14,"opts":{"belt":"Violette"}}]},
+{k:"11",num:11,x:false,nom:"Bleue foncée",calc:true,je:"J’ajoute et j’enlève des dizaines et des centaines entières.",comp:"dizaines et centaines entières : 34 + 20 ; 541 − 20 ; 746 + 80 ; 812 − 30",n:14,sec:180,chrono:"3 minutes",apres:"après la Verte foncée",col:"#1f3f86",dark:true,spec:[{"notion":"v6","count":14,"opts":{"belt":"Bleue foncée"}}]},
+{k:"12",num:12,x:false,nom:"Marron",calc:false,je:"J’ajoute 8 et 9 : j’ajoute 10, j’enlève ce que j’ai mis en trop.",comp:"ajouter 8 et 9 (compensation) : 9 + 6 ; 8 + 7 ; … + 9 = 14",n:21,sec:105,chrono:"1 minute 45",apres:"après la Bleue",col:"#a0663a",dark:true,spec:[{"notion":"pd","count":3,"opts":{"forme":"s","nmin":4,"nmax":8}},{"notion":"faits","count":7,"opts":{"ajoute":[8,9],"comp":"Faits +8 et +9","cat":"f89","forme":"s"}},{"notion":"faits","count":3,"opts":{"ajoute":[8,9],"comp":"Faits +8 et +9","cat":"f89","forme":"tm"}},{"notion":"faits","count":2,"opts":{"ajoute":[8,9],"comp":"Faits +8 et +9","cat":"f89","forme":"egal"}},{"notion":"faits","count":4,"opts":{"ajoute":[3,4,5,6,7],"comp":"Faits avec passage (pont)","cat":"fp","forme":"s"}},{"notion":"faits","count":2,"opts":{"ajoute":[3,4,5,6,7],"comp":"Faits avec passage (pont)","cat":"fp","forme":"tm"}}]},
+{k:"13",num:13,x:false,nom:"Marron foncée",calc:true,je:"J’ajoute 9, 19, 29 et j’enlève 9 (je compense).",comp:"ajouter 9, 19, 29 ; soustraire 9",n:14,sec:180,chrono:"3 minutes",apres:"après la Bleue foncée",col:"#5a3518",dark:true,spec:[{"notion":"neufs","count":2,"opts":{"k":9,"op":"+"}},{"notion":"neufs","count":1,"opts":{"k":9,"op":"+","trois":true}},{"notion":"neufs","count":2,"opts":{"k":19,"op":"+"}},{"notion":"neufs","count":1,"opts":{"k":19,"op":"+","trois":true}},{"notion":"neufs","count":3,"opts":{"k":29,"op":"+"}},{"notion":"neufs","count":3,"opts":{"k":9,"op":"-"}},{"notion":"neufs","count":2,"opts":{"k":9,"op":"-","trois":true}}]},
+{k:"14",num:14,x:false,nom:"Noire",calc:false,je:"Je connais toute la table d’addition, dans les deux sens.",comp:"la table d’addition entière, dans les deux sens : 7 + 8 ; … + 4 = 9 ; 15 = 7 + …",n:21,sec:105,chrono:"1 minute 45",apres:"",col:"#111111",dark:true,spec:[{"notion":"v6","count":21,"opts":{"belt":"Noire"}}]},
+{k:"15",num:15,x:false,nom:"Dorée",calc:true,je:"J’ajoute et je soustrais deux nombres : les dizaines d’abord.",comp:"somme et différence de deux nombres : 34 + 25 ; 48 + 27 ; 65 − 23",n:14,sec:180,chrono:"3 minutes",apres:"après la Marron foncée",col:"#c9a227",dark:false,spec:[{"notion":"sd","count":4,"opts":{"op":"+","passage":false}},{"notion":"sd","count":4,"opts":{"op":"+","passage":true}},{"notion":"sd","count":4,"opts":{"op":"-","passage":false}},{"notion":"sd","count":2,"opts":{"op":"-","passage":true}}]},
+{k:"x1",num:1,x:true,nom:"× Blanche",calc:false,je:"Je connais la table × 2 et les doubles.",comp:"table de 2 ; doubles jusqu'à 15 et de 20 à 50 : 2 × 7 ; double de 35",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#ffffff",dark:false,spec:[{"notion":"mul","count":4,"opts":{"N":2,"forme":"p"}},{"notion":"mul","count":2,"opts":{"N":2,"forme":"tm"}},{"notion":"mul","count":1,"opts":{"N":2,"forme":"egal"}},{"notion":"de","count":7}]},
+{k:"x2",num:2,x:true,nom:"× Jaune",calc:false,je:"Je connais la table × 5.",comp:"table de 5 : 5 × 6 ; … × 5 = 35 ; 40 = 5 × …",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#f4d03f",dark:false,spec:[{"notion":"mul","count":8,"opts":{"N":5,"forme":"p"}},{"notion":"mul","count":4,"opts":{"N":5,"forme":"tm"}},{"notion":"mul","count":2,"opts":{"N":5,"forme":"egal"}}]},
+{k:"x3",num:3,x:true,nom:"× Orange",calc:false,je:"Je connais la table × 3.",comp:"table de 3 : 3 × 7 ; … × 3 = 24 ; 18 = 3 × …",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#f39c12",dark:false,spec:[{"notion":"mul","count":8,"opts":{"N":3,"forme":"p"}},{"notion":"mul","count":4,"opts":{"N":3,"forme":"tm"}},{"notion":"mul","count":2,"opts":{"N":3,"forme":"egal"}}]},
+{k:"x4",num:4,x:true,nom:"× Rose",calc:false,je:"Je connais les tables × 6 et × 7.",comp:"tables de 6 et de 7 : 6 × 4 ; 7 × 8 ; … × 7 = 42",n:21,sec:105,chrono:"1 minute 45",apres:"",col:"#f5a3c7",dark:false,spec:[{"notion":"mul","count":5,"opts":{"N":6,"forme":"p"}},{"notion":"mul","count":3,"opts":{"N":6,"forme":"tm"}},{"notion":"mul","count":2,"opts":{"N":6,"forme":"egal"}},{"notion":"mul","count":6,"opts":{"N":7,"forme":"p"}},{"notion":"mul","count":3,"opts":{"N":7,"forme":"tm"}},{"notion":"mul","count":2,"opts":{"N":7,"forme":"egal"}}]},
+{k:"x5",num:5,x:true,nom:"× Rouge",calc:false,je:"Je connais la table × 4.",comp:"table de 4 : 4 × 9 ; … × 4 = 32 ; 28 = 4 × …",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#e74c3c",dark:false,spec:[{"notion":"mul","count":8,"opts":{"N":4,"forme":"p"}},{"notion":"mul","count":4,"opts":{"N":4,"forme":"tm"}},{"notion":"mul","count":2,"opts":{"N":4,"forme":"egal"}}]},
+{k:"x6",num:6,x:true,nom:"× Verte",calc:false,je:"Je connais les tables × 8 et × 9.",comp:"tables de 8 et de 9 : 8 × 6 ; 9 × 7 ; … × 9 = 54",n:21,sec:105,chrono:"1 minute 45",apres:"",col:"#52be80",dark:false,spec:[{"notion":"mul","count":5,"opts":{"N":8,"forme":"p"}},{"notion":"mul","count":3,"opts":{"N":8,"forme":"tm"}},{"notion":"mul","count":2,"opts":{"N":8,"forme":"egal"}},{"notion":"mul","count":6,"opts":{"N":9,"forme":"p"}},{"notion":"mul","count":3,"opts":{"N":9,"forme":"tm"}},{"notion":"mul","count":2,"opts":{"N":9,"forme":"egal"}}]},
+{k:"x7",num:7,x:true,nom:"× Bleue",calc:false,je:"Je multiplie par 10.",comp:"multiplier par 10 : 72 × 10 ; 10 × 8 ; … × 10 = 560",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#5dade2",dark:false,spec:[{"notion":"x10","count":10,"opts":{"forme":"p"}},{"notion":"x10","count":4,"opts":{"forme":"tm"}}]},
+{k:"x8",num:8,x:true,nom:"× Bleue foncée",calc:true,je:"Je trouve la moitié d’un grand nombre.",comp:"moitiés : moitié de 26 ; moitié de 70 ; moitié de 600",n:14,sec:180,chrono:"3 minutes",apres:"",col:"#1f3f86",dark:true,spec:[{"notion":"me","count":5,"opts":{"sorte":"pairs"}},{"notion":"me","count":4,"opts":{"sorte":"dizaines"}},{"notion":"me","count":2,"opts":{"sorte":"dizainesP"}},{"notion":"me","count":3,"opts":{"sorte":"centaines"}}]},
+{k:"x9",num:9,x:true,nom:"× Marron",calc:false,je:"Je connais les multiples de 25.",comp:"multiples de 25 jusqu'à 100 : 3 × 25 ; 75 = … × 25 ; 75 + 25",n:14,sec:75,chrono:"1 minute 15",apres:"",col:"#a0663a",dark:true,spec:[{"notion":"m25","count":6,"opts":{"forme":"p"}},{"notion":"m25","count":4,"opts":{"forme":"tm"}},{"notion":"m25","count":4,"opts":{"forme":"add"}}]},
+{k:"x10",num:10,x:true,nom:"× Violette",calc:true,je:"Je multiplie en décomposant : 13 × 7 = 70 + 21.",comp:"produit par distributivité : 13 × 7 = 70 + 21 ; 14 × 3",n:14,sec:180,chrono:"3 minutes",apres:"",col:"#8e44ad",dark:true,spec:[{"notion":"dis","count":14,"opts":{"bs":[2,3,4,5,6,7,8,9],"pmax":100}}]}];
+(() => {
+  const g = id => document.getElementById(id), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const pretty = s => String(s).replace(/ - /g, ' − ').replace(/^- /, '− ').replace(/(^|[\s(])-(?=\d)/g, '$1−');
+  const KEY = 'cm_topchrono_v1';
+  const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.profiles) return v; } catch (e) {} return { profiles: {}, last: '' }; };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+  const ST = load();
+  const who = () => g('who').value.trim();
+  const stars = (s, n) => s >= n - 2 ? 3 : s >= Math.floor(n / 2) ? 2 : 1;
+  const starTxt = k => '★'.repeat(k) + '☆'.repeat(3 - k);
+  const fmt = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  const modeName = { c: 'chrono', s: 'sablier', l: 'sans limite' };
+  let cur = BELTS[0], run = null;
+  const data = k => { const p = ST.profiles[who()]; return p && p[k]; };
+  function strips() {
+    for (const [id, x] of [['s-plus', false], ['s-fois', true]])
+      g(id).innerHTML = BELTS.filter(b => b.x === x).map(b => { const d = data(b.k);
+        return `<button type="button" class="${b.calc ? 'calc' : ''}" style="--c:${b.col}" data-k="${b.k}" aria-pressed="${b === cur}"><i></i>${x ? '' : b.num + ' '}${esc(b.nom)}${d && d.best ? ` <span class="st">${'★'.repeat(d.best)}</span>` : ''}</button>`; }).join('');
+    document.querySelectorAll('.strip button').forEach(el => el.onclick = () => choose(el.dataset.k));
+  }
+  function showBest() {
+    const d = data(cur.k), w = who();
+    let h = w ? `Pseudo : <b>${esc(w)}</b>. ` : '<b>J’écris mon pseudo en haut pour garder mes étoiles.</b> ';
+    if (!d || !d.hist.length) h += `<span class="hint">Pas encore d’essai pour cette ceinture.</span>`;
+    else h += (d.best ? `Ma meilleure note : <span class="st">${starTxt(d.best)}</span> ` : '') +
+      `<span class="hint">— derniers essais : ${d.hist.slice(-5).reverse().map(x => `${x.d.slice(8, 10)}/${x.d.slice(5, 7)} ${x.m === 'l' ? 'sans limite ' + x.s + '/' + x.n : starTxt(x.st) + ' ' + x.s + '/' + x.n}`).join(' · ')}</span>`;
+    g('best').innerHTML = h;
+  }
+  // ---------- Je m'entraîne : un calcul à la fois, retour immédiat, les erreurs reviennent ----------
+  let tr = null;
+  const tabSel = t => { g('tab-e').setAttribute('aria-selected', t === 'e'); g('tab-t').setAttribute('aria-selected', t === 't'); g('p-e').hidden = t !== 'e'; g('p-t').hidden = t !== 't'; if (t === 'e' && run) stop(true); if (t === 't' && tr) trEnd(true); };
+  function pool(b) { const P = new Map(); for (let i = 0; i < 25; i++) { const it = draw(b); if (it) it.forEach(x => P.set(x.text, x)); } return [...P.values()]; }
+  function sortes() { const P = pool(cur), seen = [...new Set(P.map(x => x.comp))].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    g('e-sorte').innerHTML = '<option value="">toutes, comme le test</option>' + seen.map(c => `<option>${esc(pretty(c))}</option>`).join(''); cur._pool = P; }
+  function trShowBest() { const d = data(cur.k), t = d && d.train;
+    g('e-best').innerHTML = !who() ? '<b>J’écris mon pseudo en haut pour garder mes séries.</b>' : !t || !t.length ? '<span class="hint">Pas encore de série pour cette ceinture.</span>'
+      : 'Mes dernières séries : <span class="hint">' + t.slice(-5).reverse().map(x => `${x.d.slice(8, 10)}/${x.d.slice(5, 7)} ${x.s}/${x.n} du premier coup${x.v ? ', ' + x.v + ' calc./min' : ''}`).join(' · ') + '</span>'; }
+  function trStart() {
+    if (tr) trEnd(true);
+    const n = +g('e-n').value, so = g('e-sorte').value, P = (cur._pool || pool(cur)).filter(x => !so || pretty(x.comp) === so);
+    if (!P.length) return; const mix = []; while (mix.length < n) { const sh = P.slice().sort(() => Math.random() - .5); for (const x of sh) { if (mix.length >= n) break; if (!mix.length || mix[mix.length - 1].text !== x.text) mix.push(x); } }
+    tr = { q: mix.slice(), n, first: 0, done: 0, missed: [], seen: new Set(), t0: Date.now(), wait: false };
+    g('e-lab').textContent = cur.nom + (so ? ' · ' + so : ''); g('e-res').innerHTML = ''; g('e-again').hidden = true; g('e-ok').hidden = false; g('e-stop').hidden = false;
+    g('e-run').hidden = false; g('e-flash').hidden = false; trNext();
+  }
+  function trNext() {
+    const x = tr.q[0]; if (!x) return trEnd(false); tr.step = (tr.step || 0) + 1;
+    const p = x.text.split('____'); g('e-a').textContent = pretty(p[0].trim()); g('e-b').textContent = pretty((p[1] || '').trim());
+    g('e-flash').className = 'flash'; g('e-fb').className = 'fb'; g('e-fb').textContent = ''; g('e-in').value = ''; g('e-in').disabled = false; g('e-in').focus();
+    g('e-prog').textContent = Math.min(tr.done + 1, tr.n) + ' / ' + tr.n; g('e-ok').textContent = 'Valider'; tr.wait = false;
+  }
+  function trValid() {
+    if (!tr) return; if (tr.wait) return trNext();
+    const x = tr.q[0], v = g('e-in').value.trim().replace(/\s/g, ''); if (v === '') { g('e-in').focus(); return; }
+    const ok = +v === +x.answer, again = tr.seen.has(x.text); tr.q.shift(); g('e-in').disabled = true;
+    if (ok) { if (!again) { tr.first++; tr.done++; } else tr.done++; g('e-flash').className = 'flash ok'; g('e-fb').className = 'fb ok'; g('e-fb').textContent = again ? 'Juste, cette fois !' : 'Juste !';
+      const st = tr.step; setTimeout(() => { if (tr && tr.wait && tr.step === st) trNext(); }, 700); tr.wait = true; g('e-ok').textContent = 'Suivant'; return; }
+    g('e-flash').className = 'flash ko'; g('e-fb').className = 'fb ko'; g('e-fb').textContent = 'C’était ' + x.answer + '. Ce calcul reviendra.';
+    if (!again) tr.missed.push(x); tr.seen.add(x.text);
+    tr.q.splice(Math.min(tr.q.length, 3), 0, x);   // il revient trois calculs plus loin
+    tr.wait = true; g('e-ok').textContent = 'Suivant'; g('e-ok').focus();
+  }
+  function trEnd(silent) {
+    if (!tr) return; const t = tr; tr = null; g('e-ok').hidden = true; g('e-stop').hidden = true; g('e-again').hidden = false; g('e-in').disabled = true;
+    if (silent || !t.done) return;
+    const min = (Date.now() - t.t0) / 60000, v = Math.round(t.done / min);
+    g('e-flash').hidden = true; g('e-fb').textContent = ''; g('e-prog').textContent = '';
+    g('e-res').innerHTML = `${t.first} / ${t.done} du premier coup · ${v} calculs par minute.` + (t.missed.length ? `<div class="missed">À revoir : ${t.missed.map(x => `<span>${esc(pretty(x.text.replace('____', '…')))} → ${x.answer}</span>`).join('')}</div>` : ' Aucune erreur !');
+    const w = who(); if (w) { const p = ST.profiles[w] || (ST.profiles[w] = {}), e = p[cur.k] || (p[cur.k] = { best: 0, hist: [] }); e.train = e.train || [];
+      const td = new Date(); e.train.push({ d: td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0'), s: t.first, n: t.done, v });
+      if (e.train.length > 40) e.train.splice(0, e.train.length - 40); ST.last = w; save(); }
+    trShowBest();
+  }
+  g('tab-e').onclick = () => tabSel('e'); g('tab-t').onclick = () => tabSel('t');
+  g('e-go').onclick = trStart; g('e-again').onclick = trStart; g('e-ok').onclick = trValid; g('e-stop').onclick = () => trEnd(false);
+  g('e-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); trValid(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && tr && tr.wait && e.target !== g('e-in') && e.target !== g('e-ok')) { e.preventDefault(); trNext(); } });
+
+  function choose(k) {
+    if (run) stop(true); if (tr) trEnd(true); g('e-run').hidden = true;
+    cur = BELTS.find(b => b.k === k) || BELTS[0];
+    const c = g('card'); c.style.setProperty('--c', cur.col); c.style.setProperty('--t', cur.dark ? '#fff' : '#111'); c.classList.toggle('calc', cur.calc);
+    g('c-num').textContent = cur.x ? '×' : cur.num; g('c-nom').textContent = 'Ceinture ' + cur.nom; g('c-sorte').textContent = cur.calc ? 'je calcule' : 'je connais';
+    g('c-je').textContent = cur.je; g('c-comp').textContent = cur.n + ' calculs en ' + cur.chrono + ' · ' + pretty(cur.comp) + (cur.apres ? ' · ' + cur.apres : '');
+    g('run').hidden = true; strips(); showBest(); sortes(); trShowBest();
+    try { history.replaceState(null, '', '?ceinture=' + cur.k); } catch (e) {}
+  }
+  function draw(b) {
+    CMLIB.setSeed(null);
+    for (let t = 0; t < 3000; t++) {
+      const sp = typeof b.spec === 'function' ? b.spec(Math.floor(Math.random() * 4)) : b.spec;
+      const it = CMLIB.buildItemsFromSpec(sp), f = it.filter(i => i.fait).map(i => i.fait);
+      if (it.length === b.n && new Set(it.map(i => i.text)).size === it.length && new Set(f).size === f.length) return CMLIB.shuffleGrid(it, 7, 3000);
+    }
+    return null;
+  }
+  function hourglass(frac) { const top = 27 * frac; g('sT').setAttribute('y', 31 - top); g('sT').setAttribute('height', top); g('sB').setAttribute('y', 58 - 27 * (1 - frac)); g('sB').setAttribute('height', 27 * (1 - frac)); }
+  function start() {
+    if (run) stop(true);
+    const b = cur, items = draw(b); if (!items) { g('res').textContent = 'Tirage impossible, je réessaie.'; return; }
+    const mode = document.querySelector('input[name=mode]:checked').value, ncol = Math.ceil(items.length / 7);
+    g('r-lab').textContent = b.n + ' calculs' + (mode === 'l' ? ', sans limite de temps' : mode === 's' ? ' · sablier' : ' · chrono ' + b.chrono);
+    g('res').innerHTML = ''; g('again').hidden = true; g('stop').hidden = false;
+    const grid = g('grid'); grid.style.gridTemplateColumns = `repeat(${ncol}, max-content)`; grid.style.gridTemplateRows = 'repeat(7, auto)';
+    grid.innerHTML = items.map((it, i) => { const p = it.text.split('____');
+      return `<div class="it"><span class="nb">${i + 1}</span>${p[0].trim() ? `<span>${pretty(p[0].trim())}</span>` : ''}<input type="text" inputmode="numeric" autocomplete="off" aria-label="réponse du calcul ${i + 1}">${p[1] && p[1].trim() ? `<span>${pretty(p[1].trim())}</span>` : ''}</div>`; }).join('');
+    const ins = [...grid.querySelectorAll('input')];
+    ins.forEach((x, i) => x.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); (ins[i + 1] || g('stop')).focus(); } }));
+    g('run').hidden = false; g('clock').hidden = mode !== 'c'; g('hg').style.display = mode === 's' ? '' : 'none';
+    run = { b, items, ins, mode, t0: Date.now() };
+    g('clock').textContent = fmt(b.sec); g('clock').classList.remove('low'); hourglass(1);
+    if (mode !== 'l') run.timer = setInterval(() => { const left = b.sec - (Date.now() - run.t0) / 1000;
+      g('clock').textContent = fmt(Math.max(0, Math.ceil(left))); g('clock').classList.toggle('low', left <= 10); hourglass(Math.max(0, left / b.sec));
+      if (left <= 0) stop(false); }, 200);
+    ins[0].focus();
+  }
+  function stop(silent) {
+    if (!run) return; clearInterval(run.timer);
+    const { b, items, ins, mode } = run; run = null;
+    let s = 0;
+    items.forEach((it, i) => { const v = ins[i].value.trim().replace(/\s/g, ''), ok = v !== '' && +v === +it.answer; ins[i].disabled = true;
+      const box = ins[i].parentNode; box.classList.add(ok ? 'ok' : 'ko'); if (ok) s++; else box.insertAdjacentHTML('beforeend', `<span class="cor">→ ${it.answer}</span>`); });
+    g('stop').hidden = true; g('again').hidden = false;
+    if (silent) return;
+    const st = stars(s, b.n), today = new Date(), d = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    g('res').innerHTML = mode === 'l' ? `${s} / ${b.n} justes, sans limite de temps. ${s >= b.n - 2 ? 'C’est juste : je peux essayer avec le temps.' : 'Je regarde les corrections en rouge.'}`
+      : `<span class="st">${starTxt(st)}</span> ${s} / ${b.n} justes. ${st === 3 ? 'Bravo, c’est le niveau du test : je peux le demander en classe.' : st === 2 ? 'Encore un peu d’entraînement.' : 'Je regarde les corrections, puis je réessaie.'}`;
+    const w = who();
+    if (w) { const p = ST.profiles[w] || (ST.profiles[w] = {}), e = p[b.k] || (p[b.k] = { best: 0, hist: [] });
+      e.hist.push({ d, s, n: b.n, st: mode === 'l' ? 0 : st, m: mode }); if (e.hist.length > 40) e.hist.splice(0, e.hist.length - 40);
+      if (mode !== 'l') e.best = Math.max(e.best || 0, st); ST.last = w; save(); strips(); }
+    showBest();
+  }
+  g('go').onclick = start; g('again').onclick = start; g('stop').onclick = () => stop(false);
+  g('who').value = ST.last || ''; g('who').addEventListener('input', () => { strips(); showBest(); trShowBest(); });
+  g('who').addEventListener('change', () => { ST.last = who(); save(); });
+  const q = new URLSearchParams(location.search), m = q.get('mode');
+  if (m && /^[csl]$/.test(m)) document.querySelector(`input[name=mode][value=${m}]`).checked = true;
+  choose(q.get('ceinture') || '1');
+  tabSel(q.get('onglet') === 'chrono' || m ? 't' : 'e');
+})();
+</script>
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

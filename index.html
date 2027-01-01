@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kata-Calcul — ceintures de calcul mental CE1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:#f4f4f4;color:#1a1a1a;padding:32px 18px 70px}
+h1{text-align:center;margin:0 0 6px;font-size:1.9rem}
+.sub{text-align:center;color:#555;margin:0 auto 18px;max-width:760px;line-height:1.5}
+.how{max-width:1100px;margin:0 auto 18px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;font-size:.95rem}
+.how b{white-space:nowrap}
+nav.strip{max-width:1100px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+nav.strip a{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:2px solid #222;background:#fff;color:#111;text-decoration:none;font-weight:600;font-size:.9rem}
+nav.strip a i{width:14px;height:14px;border-radius:50%;border:1px solid #333;background:var(--c)}
+nav.strip a.calc{border-style:dashed}
+.leg{text-align:center;margin:-12px auto 22px;font-size:.9rem;color:#444}.leg span{display:inline-block;border:2px solid #222;border-radius:999px;padding:0 9px;margin:0 4px 0 10px;font-weight:600;background:#fff}.leg .poin{border-style:dashed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;max-width:1100px;margin:0 auto}
+.belt{background:#fff;border:3px solid #222;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:12px}
+.belt.calc{border-style:dashed}
+.belt header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--c);color:var(--t);border-bottom:2px solid #222}
+.belt .num{font-weight:800;font-size:1.05rem;border:2px solid currentColor;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex:none}
+.belt h2{margin:0;font-size:1.3rem;flex:1}
+.belt .sorte{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border:1.5px solid currentColor;border-radius:999px;padding:1px 8px}
+.belt .je{margin:12px 14px 4px;font-weight:700;font-size:1.05rem;line-height:1.3}
+.belt .ex{margin:2px 14px 6px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:1.05rem;color:#333}
+.belt .test{margin:0 14px 10px;font-size:.85rem;color:#555}
+.doors{margin-top:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-top:1px solid #ddd}
+.doors div{padding:8px 9px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #ddd;min-width:0}
+.doors div:last-child{border-right:0}
+.doors .k2{margin-top:8px;padding-top:8px;border-top:1px solid #ddd}.doors .k{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#666}
+.doors a{color:#1F4FA0;font-weight:600;font-size:.84rem;overflow-wrap:normal;hyphens:manual;text-decoration:none;line-height:1.25}
+.doors a:hover{text-decoration:underline}
+.doors a.star{color:#a5520a}
+.doors .none{font-size:.82rem;color:#999;font-style:italic}
+h2.part{max-width:1100px;margin:38px auto 12px;font-size:1.4rem}
+.fois{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;max-width:1100px;margin:0 auto}
+.fois .fx{background:#fff;border:2px solid #222;border-radius:12px;padding:10px 12px}
+.fois .fx b{display:block}.fois .fx span{display:block;font-size:.88rem;color:#555}.fois .fx a{display:inline-block;margin:6px 14px 0 0;font-weight:600;color:#1F3F86}.fois .fx a.star{color:#a5520a}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;max-width:1100px;margin:0 auto}
+.tools a{background:#fff;border:2px solid #1F6FE0;border-radius:12px;padding:12px 14px;color:inherit;text-decoration:none}
+.tools a b{color:#1F6FE0}.tools a span{display:block;font-size:.88rem;color:#555;margin-top:3px}
+.note{max-width:900px;margin:30px auto 0;font-size:.88rem;color:#666;line-height:1.5;text-align:center}
+footer{max-width:900px;margin:22px auto 0;text-align:center;font-size:.8rem;color:#888}
+footer a{color:#888}
+@media (max-width:420px){.doors{grid-template-columns:1fr}.doors div{border-right:0;border-bottom:1px solid #ddd}}
+</style>
+</head>
+<body>
+<h1>Kata-Calcul <small style="font-size:.5em;font-weight:600;color:#555">ceintures de calcul mental · CE1</small></h1>
+<p class="sub">15 ceintures, de la Blanche à la Dorée (programmation v6). Comme au judo, je répète mes katas jusqu’à ce qu’ils deviennent automatiques. Je passe les ceintures dans l'ordre ; quand je suis prêt, je demande le test en classe.</p>
+<div class="how"><span><b>Je connais</b> : les faits par cœur, 12 calculs par minute (cadre plein).</span><span><b>Je calcule</b> : une façon de calculer, 14 calculs en 3 minutes (cadre en pointillés).</span><span>Les couleurs vont par familles : la plus claire, je connais ; les plus foncées, je calcule.</span></div>
+<nav class="strip"><a href="#c1" class="" style="--c:#ffffff"><i></i>1 Blanche</a><a href="#c2" class="" style="--c:#f4d03f"><i></i>2 Jaune</a><a href="#c3" class="" style="--c:#f39c12"><i></i>3 Orange</a><a href="#c4" class="" style="--c:#f5a3c7"><i></i>4 Rose</a><a href="#c5" class="" style="--c:#e74c3c"><i></i>5 Rouge</a><a href="#c6" class="" style="--c:#a9dfbf"><i></i>6 Verte claire</a><a href="#c7" class="calc" style="--c:#52be80"><i></i>7 Verte</a><a href="#c8" class="calc" style="--c:#1e6b3a"><i></i>8 Verte foncée</a><a href="#c9" class="" style="--c:#5dade2"><i></i>9 Bleue</a><a href="#c10" class="" style="--c:#8e44ad"><i></i>10 Violette</a><a href="#c11" class="calc" style="--c:#1f3f86"><i></i>11 Bleue foncée</a><a href="#c12" class="" style="--c:#a0663a"><i></i>12 Marron</a><a href="#c13" class="calc" style="--c:#5a3518"><i></i>13 Marron foncée</a><a href="#c14" class="" style="--c:#111111"><i></i>14 Noire</a><a href="#c15" class="calc" style="--c:#c9a227"><i></i>15 Dorée</a></nav>
+<p class="leg"><span class="plein">trait plein</span> je connais · <span class="poin">pointillés</span> je calcule</p>
+<div class="grid">
+<article class="belt" id="c1" style="--c:#ffffff;--t:#111">
+  <header><span class="num">1</span><h2>Blanche</h2><span class="sorte">je connais</span></header>
+  <p class="je">J’ajoute et j’enlève 1 et 10.</p>
+  <p class="ex"><span>39 + 1</span><span>40 − 1</span><span>56 + 10</span><span>72 − 10</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, l’étage du bas (le nombre d’avant, plus 1) : <a href="tni_maison_du_nombre.html?n=7&e=2" style="font-weight:700;white-space:nowrap">7 = 6 + 1</a></p>
+  <p class="test">Test : <b>14 calculs en 1 min 15</b> · validée avec 12 justes</p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_avancer_reculer.html?n=9">J’avance de 1, je recule de 1 (5 façons)</a><a href="tni_avancer_reculer.html?n=47&pas=10">J’avance de 10, je recule de 10</a><a class="te" href="traces/lecon_j_avance_je_recule.pdf" target="_blank" rel="noopener">📄 Leçon : j’avance de 1, je recule de 1 <small>(PDF)</small></a><a class="te" href="traces/trace_ecrite_ajouter_10_enlever_10.pdf" target="_blank" rel="noopener">📄 Trace écrite ± 10 <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=1">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=1">Fiches de soutien</a><a class="te" href="traces/cartes_trios_plus_1.pdf" target="_blank" rel="noopener">📄 Cartes trios + 1 <small>(PDF)</small></a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=1">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=1&onglet=chrono">★ Top Chrono</a><a href="https://eautsu.github.io/lievres_et_tortue/" target="_blank" rel="noopener">🐢 Le Lièvre et la Tortue <small>(jeu)</small></a></div>
+  </div>
+</article>
+<article class="belt" id="c2" style="--c:#f4d03f;--t:#111">
+  <header><span class="num">2</span><h2>Jaune</h2><span class="sorte">je connais</span></header>
+  <p class="je">J’ajoute et j’enlève 2. Je trouve le nombre caché.</p>
+  <p class="ex"><span>38 + 2</span><span>… + 2 = 41</span><span>51 − 2</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, l’étage juste au-dessus (deux de moins, plus 2) : <a href="tni_maison_du_nombre.html?n=7&e=3" style="font-weight:700;white-space:nowrap">7 = 5 + 2</a></p>
+  <p class="test">Test : <b>14 calculs en 1 min 15</b> · validée avec 12 justes</p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_avancer_reculer.html?n=39&pas=2">J’avance de 2, je recule de 2 (5 façons)</a><a href="tni_avancer_reculer.html?n=39&pas=2&r=trio">Le trio de base : 39 + 2</a><a href="tni_terme_manquant.html?k=2&c=7">Le nombre caché</a><a class="te" href="traces/trace_ecrite_nombre_cache.pdf" target="_blank" rel="noopener">📄 Trace écrite : le nombre caché <small>(PDF)</small></a><a class="te" href="traces/trace_ecrite_nombre_cache_grands_nombres.pdf" target="_blank" rel="noopener">📄 Trace écrite : grands nombres <small>(PDF)</small></a><a class="te" href="traces/table_trios_reference.pdf" target="_blank" rel="noopener">📄 Table des trios de référence <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=2">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=2">Fiches de soutien</a><a class="te" href="traces/plie_cache_plus_2.pdf" target="_blank" rel="noopener">📄 Plie-cache + 2 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_2.pdf" target="_blank" rel="noopener">📄 Cartes trios + 2 <small>(PDF)</small></a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=2">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=2&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt" id="c3" style="--c:#f39c12;--t:#111">
+  <header><span class="num">3</span><h2>Orange</h2><span class="sorte">je connais</span></header>
+  <p class="je">Je connais les doubles et les moitiés.</p>
+  <p class="ex"><span>double de 8</span><span>moitié de 18</span><span>double de 6</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, le toit des maisons paires : <a href="tni_maison_du_nombre.html?n=14&e=4" style="font-weight:700;white-space:nowrap">14 = 7 + 7</a> et <a href="tni_maison_du_nombre.html?n=10&e=6" style="font-weight:700;white-space:nowrap">10 = 5 + 5</a></p>
+  <p class="test">Test : <b>14 calculs en 1 min 15</b> · validée avec 12 justes</p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_double_moitie.html?n=7">Le trio du double</a><a href="tni_double_moitie.html?n=13&mode=m">La moitié</a><a href="tni_double_moitie.html?n=13&r=decomp">Je décompose le double</a><a class="te" href="traces/trace_le_double_et_la_moitie.pdf" target="_blank" rel="noopener">📄 Leçon, le double et la moitié <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=3">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=3">Fiches de soutien</a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=3">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=3&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt" id="c4" style="--c:#f5a3c7;--t:#111">
+  <header><span class="num">4</span><h2>Rose</h2><span class="sorte">je connais</span></header>
+  <p class="je">Je connais les presque-doubles : le double, et 1 de plus.</p>
+  <p class="ex"><span>6 + 7</span><span>8 + 9</span><span>… + 8 = 15</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, le toit des maisons impaires : <a href="tni_maison_du_nombre.html?n=13&e=4" style="font-weight:700;white-space:nowrap">13 = 7 + 6</a> et <a href="tni_maison_du_nombre.html?n=9&e=5" style="font-weight:700;white-space:nowrap">9 = 5 + 4</a></p>
+  <p class="test">Test : <b>14 calculs en 1 min 15</b> · validée avec 12 justes</p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_presque_doubles.html?a=6&b=7">Les presque-doubles au TNI (4 façons)</a><a href="module_presque_doubles.html">Le module des presque-doubles</a><a class="te" href="traces/trace_ecrite_presque_doubles.pdf" target="_blank" rel="noopener">📄 Trace écrite <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=4">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=4">Fiches de soutien</a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=4">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=4&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt" id="c5" style="--c:#e74c3c;--t:#111">
+  <header><span class="num">5</span><h2>Rouge</h2><span class="sorte">je connais</span></header>
+  <p class="je">Je connais la table de + 5 jusqu’à 10, et je l’utilise avec les grands nombres.</p>
+  <p class="ex"><span>4 + 5</span><span>… + 5 = 9</span><span>9 − 5</span><span>25 + 5</span><span>47 − 5</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, l’étage du 5, dans chaque maison : <a href="tni_maison_du_nombre.html?n=8&e=4" style="font-weight:700;white-space:nowrap">8 = 5 + 3</a></p>
+  <p class="test">Test : <b>21 calculs en 1 min 45</b> · validée avec 19 justes · <i>après l’Orange</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_avancer_reculer.html?n=4&pas=5">J’avance de 5, je recule de 5 (5 façons)</a><a href="tni_terme_manquant.html?k=4&c=9">Le nombre caché</a><a href="tni_avancer_reculer.html?n=47&pas=5&op=moins&r=trio">Le trio de base : 47 − 5</a><a href="tni_avancer_reculer.html?n=34&pas=5&r=trio">Le trio de base : 34 + 5</a><a href="tni_avancer_reculer.html?n=25&pas=5&r=trio">Le trio de base : 25 + 5</a><a href="tni_terme_manquant.html?k=5&c=38&r=trio">Le nombre caché : 5 + … = 38</a><a class="te" href="traces/lecon_trios_de_5_grands_nombres.pdf" target="_blank" rel="noopener">📄 Leçon : les trios de 5 avec les grands nombres <small>(PDF)</small></a><a class="te" href="traces/trace_ecrite_nombre_cache.pdf" target="_blank" rel="noopener">📄 Trace écrite <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=5">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=5">Fiches de soutien</a><a class="te" href="traces/plie_cache_plus_5.pdf" target="_blank" rel="noopener">📄 Plie-cache + 5 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_5.pdf" target="_blank" rel="noopener">📄 Cartes trios + 5 <small>(PDF)</small></a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=5">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=5&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt" id="c6" style="--c:#a9dfbf;--t:#111">
+  <header><span class="num">6</span><h2>Verte claire</h2><span class="sorte">je connais</span></header>
+  <p class="je">Je connais la maison du 10 (les compléments à 10) et la maison du 9.</p>
+  <p class="ex"><span>7 + … = 10</span><span>10 = 3 + …</span><span>10 − 6</span><span>9 = 6 + …</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, toute la maison, étage par étage : <a href="tni_maison_du_nombre.html?n=10" style="font-weight:700;white-space:nowrap">la maison du 10</a> et <a href="tni_maison_du_nombre.html?n=9" style="font-weight:700;white-space:nowrap">la maison du 9</a></p>
+  <p class="test">Test : <b>21 calculs en 1 min 45</b> · validée avec 19 justes · <i>test v6, versions A à H</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="module_maison_du_nombre.html">Top Chrono des maisons</a><a href="tni_maison_du_nombre.html?n=10">La maison du 10 (4 façons)</a><a href="tni_maison_du_nombre.html?n=10&e=4&r=boite&cache=1">La boite de dix : 7 + … = 10</a><a href="tni_maison_du_nombre.html?n=9">La maison du 9 (4 façons)</a><a class="te" href="traces/lecon_maison_du_10.pdf" target="_blank" rel="noopener">📄 Leçon : la maison du 10 <small>(PDF)</small></a><a class="te" href="traces/lecon_maison_du_9.pdf" target="_blank" rel="noopener">📄 Leçon : la maison du 9 <small>(PDF)</small></a><a href="tni_terme_manquant.html?k=7&c=10">Le nombre caché</a><a class="te" href="traces/trace_ecrite_nombre_cache.pdf" target="_blank" rel="noopener">📄 Trace écrite <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=6">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=6">Fiches de soutien</a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=6">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=6&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt calc" id="c7" style="--c:#52be80;--t:#111">
+  <header><span class="num">7</span><h2>Verte</h2><span class="sorte">je calcule</span></header>
+  <p class="je">Je passe la dizaine en avançant.</p>
+  <p class="ex"><span>65 + … = 70</span><span>47 + 8</span><span>94 = 87 + …</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, la maison du 10, puis je coupe le nombre ajouté (8 + 5 = 8 + 2 + 3) : <a href="tni_maison_du_nombre.html?n=10&e=3" style="font-weight:700;white-space:nowrap">10 = 8 + 2</a> et <a href="tni_maison_du_nombre.html?n=5&e=3" style="font-weight:700;white-space:nowrap">5 = 3 + 2</a></p>
+  <p class="test">Test : <b>14 calculs en 3 min</b> · validée avec 12 justes</p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_passer_dizaine.html?a=46&b=7">Je passe la dizaine au TNI (4 façons)</a><a href="tni_passer_dizaine.html?a=47&b=8&r=frise">Le pont sur la frise : 47 + 8</a><a href="tni_passer_dizaine.html?m=decomp&a=47&b=6&r=arbre">Je décompose : 47 + 6 (l’arbre)</a><a href="module_pont.html">Le module du pont</a><a href="module_decomposition.html">La décomposition</a><a href="tni_terme_manquant.html?k=65&c=70&r=droite">Le nombre caché</a><a class="te" href="traces/trace_ecrite_passer_la_dizaine_3_techniques.pdf" target="_blank" rel="noopener">📄 Trace écrite : les 3 techniques <small>(PDF)</small></a><a class="te" href="traces/trace_ecrite_nombre_cache_grands_nombres.pdf" target="_blank" rel="noopener">📄 Trace écrite : le nombre caché <small>(PDF)</small></a><a class="te" href="traces/table_trios_reference.pdf" target="_blank" rel="noopener">📄 Table des trios de référence <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=7">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=7">Fiches de soutien</a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=7">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=7&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt calc" id="c8" style="--c:#1e6b3a;--t:#fff">
+  <header><span class="num">8</span><h2>Verte foncée</h2><span class="sorte">je calcule</span></header>
+  <p class="je">Je passe la dizaine en reculant.</p>
+  <p class="ex"><span>23 − 6</span><span>52 − 7</span><span>523 − 7</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, la maison du 10, dans l’autre sens (50 − 4 = 46, car 10 − 4 = 6) ; pas de carte nouvelle : <a href="tni_maison_du_nombre.html?n=10&e=5" style="font-weight:700;white-space:nowrap">10 = 6 + 4</a></p>
+  <p class="test">Test : <b>14 calculs en 3 min</b> · validée avec 12 justes · <i>après la Verte</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_passer_dizaine.html?op=moins&a=53&b=7">Je passe la dizaine en reculant au TNI (4 façons)</a><a href="tni_passer_dizaine.html?op=moins&a=13&b=5">Avec les petits nombres : 13 − 5</a><a href="tni_passer_dizaine.html?m=decomp&op=moins&a=52&b=7&r=arbre">Je décompose : 52 − 7 (l’arbre)</a><a class="te" href="traces/trace_ecrite_reculer_jusqu_a_la_dizaine.pdf" target="_blank" rel="noopener">📄 Trace écrite <small>(PDF)</small></a><a class="te" href="traces/table_trios_reference.pdf" target="_blank" rel="noopener">📄 Table des trios de référence <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=8">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=8">Fiches de soutien</a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=8">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=8&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt" id="c9" style="--c:#5dade2;--t:#111">
+  <header><span class="num">9</span><h2>Bleue</h2><span class="sorte">je connais</span></header>
+  <p class="je">J’ajoute 3 à 7 en passant la dizaine : je fais 10 d’abord.</p>
+  <p class="ex"><span>8 + 4</span><span>7 + 5</span><span>… + 6 = 13</span><span>12 = 5 + …</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, les 11 derniers étages des maisons du 11 au 18 : <a href="tni_maison_du_nombre.html?n=13&e=3" style="font-weight:700;white-space:nowrap">13 = 8 + 5</a> et <a href="tni_maison_du_nombre.html?n=12&e=3" style="font-weight:700;white-space:nowrap">12 = 8 + 4</a></p>
+  <p class="test">Test : <b>21 calculs en 1 min 45</b> · validée avec 19 justes · <i>après la Verte et la Rose</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="module_pont.html">Le pont (petits nombres)</a><a href="module_decomposition.html">La décomposition</a><a href="tni_terme_manquant.html?k=6&c=13&t=g&r=droite">Le nombre caché</a><a class="te" href="traces/trace_ecrite_passer_la_dizaine.pdf" target="_blank" rel="noopener">📄 Trace écrite : faire 10 d’abord <small>(PDF)</small></a><a class="te" href="traces/trace_ecrite_nombre_cache.pdf" target="_blank" rel="noopener">📄 Trace écrite : le nombre caché <small>(PDF)</small></a><a class="te" href="traces/table_trios_reference.pdf" target="_blank" rel="noopener">📄 Table des trios de référence <small>(PDF)</small></a><a class="te" href="traces/table_addition_reference.pdf" target="_blank" rel="noopener">📄 Table d’addition de référence <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=9">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=9">Fiches de soutien</a><a class="te" href="traces/plie_cache_plus_3.pdf" target="_blank" rel="noopener">📄 Plie-cache + 3 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_3.pdf" target="_blank" rel="noopener">📄 Cartes trios + 3 <small>(PDF)</small></a><a class="te" href="traces/plie_cache_plus_4.pdf" target="_blank" rel="noopener">📄 Plie-cache + 4 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_4.pdf" target="_blank" rel="noopener">📄 Cartes trios + 4 <small>(PDF)</small></a><a class="te" href="traces/plie_cache_plus_5.pdf" target="_blank" rel="noopener">📄 Plie-cache + 5 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_5.pdf" target="_blank" rel="noopener">📄 Cartes trios + 5 <small>(PDF)</small></a><a class="te" href="traces/plie_cache_plus_6.pdf" target="_blank" rel="noopener">📄 Plie-cache + 6 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_6.pdf" target="_blank" rel="noopener">📄 Cartes trios + 6 <small>(PDF)</small></a><a class="te" href="traces/plie_cache_plus_7.pdf" target="_blank" rel="noopener">📄 Plie-cache + 7 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_7.pdf" target="_blank" rel="noopener">📄 Cartes trios + 7 <small>(PDF)</small></a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=9">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=9&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt" id="c10" style="--c:#8e44ad;--t:#fff">
+  <header><span class="num">10</span><h2>Violette</h2><span class="sorte">je connais</span></header>
+  <p class="je">Je soustrais en m’appuyant sur les trios de référence.</p>
+  <p class="ex"><span>13 − 5</span><span>15 − 8</span><span>14 − … = 6</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, les étages de la Bleue, dans l’autre sens (13 − 5 = 8) : <a href="tni_maison_du_nombre.html?n=13&e=3" style="font-weight:700;white-space:nowrap">13 = 8 + 5</a></p>
+  <p class="test">Test : <b>14 calculs en 3 min</b> · validée avec 12 justes · <i>après la Verte foncée et la Bleue</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a class="te" href="traces/trace_ecrite_soustraire_trios_reference.pdf" target="_blank" rel="noopener">📄 Trace écrite <small>(PDF)</small></a><a class="te" href="traces/table_trios_reference.pdf" target="_blank" rel="noopener">📄 Table des trios de référence <small>(PDF)</small></a><a class="te" href="traces/table_addition_reference.pdf" target="_blank" rel="noopener">📄 Table d’addition de référence <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=10">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=10">Fiches de soutien</a><a class="te" href="traces/cartes_trios_a_plier.pdf" target="_blank" rel="noopener">📄 Cartes trios + 1 à + 9 <small>(PDF)</small></a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=10">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=10&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt calc" id="c11" style="--c:#1f3f86;--t:#fff">
+  <header><span class="num">11</span><h2>Bleue foncée</h2><span class="sorte">je calcule</span></header>
+  <p class="je">J’ajoute et j’enlève des dizaines et des centaines entières.</p>
+  <p class="ex"><span>34 + 20</span><span>541 − 20</span><span>354 + 500</span></p>
+  <p class="test">Test : <b>14 calculs en 3 min</b> · validée avec 12 justes · <i>après la Verte foncée</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_maison_du_nombre.html?n=7&diz=1">Les maisons des dizaines</a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=11">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=11">Fiches de soutien</a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=11">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=11&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt" id="c12" style="--c:#a0663a;--t:#fff">
+  <header><span class="num">12</span><h2>Marron</h2><span class="sorte">je connais</span></header>
+  <p class="je">J’ajoute 8 et 9 : j’ajoute 10, j’enlève ce que j’ai mis en trop.</p>
+  <p class="ex"><span>9 + 6</span><span>8 + 7</span><span>… + 9 = 14</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, les étages du 9 et du 8, avec une autre façon (9 + 6 = 10 + 6 − 1) : <a href="tni_maison_du_nombre.html?n=15&e=2" style="font-weight:700;white-space:nowrap">15 = 9 + 6</a></p>
+  <p class="test">Test : <b>21 calculs en 1 min 45</b> · validée avec 19 justes · <i>après la Bleue</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_passer_dizaine.html?m=comp&a=6&b=9">J’ajoute 10, puis je corrige : 6 + 9</a><a href="tni_passer_dizaine.html?m=comp&a=47&b=9&r=frise">Avec les grands nombres : 47 + 9</a><a href="module_compensation.html">La compensation (+ 8, + 9)</a><a class="te" href="traces/trace_ecrite_ajouter_9_et_8.pdf" target="_blank" rel="noopener">📄 Trace écrite <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=12">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=12">Fiches de soutien</a><a class="te" href="traces/plie_cache_plus_8.pdf" target="_blank" rel="noopener">📄 Plie-cache + 8 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_8.pdf" target="_blank" rel="noopener">📄 Cartes trios + 8 <small>(PDF)</small></a><a class="te" href="traces/plie_cache_plus_9.pdf" target="_blank" rel="noopener">📄 Plie-cache + 9 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_plus_9.pdf" target="_blank" rel="noopener">📄 Cartes trios + 9 <small>(PDF)</small></a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=12">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=12&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt calc" id="c13" style="--c:#5a3518;--t:#fff">
+  <header><span class="num">13</span><h2>Marron foncée</h2><span class="sorte">je calcule</span></header>
+  <p class="je">J’ajoute 9, 19, 29 et j’enlève 9 (je compense).</p>
+  <p class="ex"><span>47 + 9</span><span>47 + 19</span><span>64 − 9</span></p>
+  <p class="test">Test : <b>14 calculs en 3 min</b> · validée avec 12 justes · <i>après la Bleue foncée</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_passer_dizaine.html?m=comp&op=moins&a=64&b=9">J’enlève 10, puis je corrige : 64 − 9</a><a href="module_compensation.html">La compensation (+ 9, + 19, + 29)</a><a class="te" href="traces/trace_ecrite_ajouter_9_et_8.pdf" target="_blank" rel="noopener">📄 Trace écrite <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=13">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=13">Fiches de soutien</a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=13">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=13&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt" id="c14" style="--c:#111111;--t:#fff">
+  <header><span class="num">14</span><h2>Noire</h2><span class="sorte">je connais</span></header>
+  <p class="je">Je connais toute la table d’addition, dans les deux sens.</p>
+  <p class="ex"><span>7 + 8</span><span>15 − 7</span><span>… + 4 = 9</span><span>16 = 9 + …</span></p><p class="maison" style="margin:.2em 0 .4em;font-size:.92em">🏠 Dans la maison, toutes les maisons, du 2 au 20, dans les deux sens : <a href="tni_maison_du_nombre.html?n=15" style="font-weight:700;white-space:nowrap">la maison du 15</a></p>
+  <p class="test">Test : <b>21 calculs en 1 min 45</b> · validée avec 19 justes</p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a class="te" href="traces/trace_ecrite_choisir_son_astuce.pdf" target="_blank" rel="noopener">📄 Trace écrite <small>(PDF)</small></a><a class="te" href="traces/table_addition_reference.pdf" target="_blank" rel="noopener">📄 Table d’addition de référence <small>(PDF)</small></a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=14">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=14">Fiches de soutien</a><a class="te" href="traces/plie_cache_plus_2_a_9.pdf" target="_blank" rel="noopener">📄 Plie-cache + 2 à + 9 <small>(PDF)</small></a><a class="te" href="traces/cartes_trios_a_plier.pdf" target="_blank" rel="noopener">📄 Cartes trios + 1 à + 9 <small>(PDF)</small></a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=14">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=14&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+<article class="belt calc" id="c15" style="--c:#c9a227;--t:#111">
+  <header><span class="num">15</span><h2>Dorée</h2><span class="sorte">je calcule</span></header>
+  <p class="je">J’ajoute et je soustrais deux nombres : les dizaines d’abord.</p>
+  <p class="ex"><span>34 + 25</span><span>48 + 27</span><span>65 − 23</span></p>
+  <p class="test">Test : <b>14 calculs en 3 min</b> · validée avec 12 justes · <i>après la Marron foncée</i></p>
+  <div class="doors">
+    <div><span class="k">1 · Je comprends</span><a href="tni_somme_difference.html?a=34&b=25">J’ajoute deux nombres</a><a href="tni_somme_difference.html?a=65&b=23&op=-">J’enlève un nombre</a></div>
+    <div><span class="k">2 · Sur papier</span><a href="generateur_grilles.html?ceinture=15">Fiches d'entraînement</a><a href="generateur_soutien.html?ceinture=15">Fiches de soutien</a>
+      <span class="k k2">3 · En ligne</span><a href="top_chrono.html?ceinture=15">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=15&onglet=chrono">★ Top Chrono</a></div>
+  </div>
+</article>
+</div>
+
+<h2 class="part">Les maisons du nombre</h2>
+<p class="sub">Dans la maison d’un nombre habitent tous les nombres qui vont ensemble pour le faire. Chaque étage est un trio : deux additions et deux soustractions. Les maisons du 2 au 10, puis du 11 au 20.</p>
+<div class="tools">
+<a href="module_maison_du_nombre.html"><b>Top Chrono des maisons</b><span>21 calculs en 1 min 45 sur les maisons que je choisis, avec ou sans « j’enlève ». Mon meilleur score reste dans le navigateur.</span></a>
+<a href="tni_maison_du_nombre.html?n=7"><b>La maison du nombre (TNI)</b><span>Je monte les étages un par un : les cubes, le trio et ses quatre calculs. Le mode « nombre caché » pour s’entraîner.</span></a>
+<a href="tni_maison_du_nombre.html?n=7&diz=1"><b>Les maisons des dizaines (TNI)</b><span>7 = 4 + 3, donc 70 = 40 + 30 : la même maison avec des dizaines.</span></a>
+<a href="tni_double_moitie.html?n=7"><b>Le trio du double (TNI)</b><span>7 + 7 = 14, donc la moitié de 14, c’est 7 : un seul trio. Doubles de 1 à 15.</span></a>
+<a href="traces/lecon_maison_du_nombre.pdf" target="_blank" rel="noopener"><b>📄 Leçon : la maison du nombre (PDF)</b><span>La maison du 7, le trio, les signes + et −. Deux leçons A5 par feuille.</span></a>
+<a href="traces/lecons_maisons_du_2_au_20.pdf" target="_blank" rel="noopener"><b>📄 Une leçon par maison, du 2 au 20 (PDF)</b><span>Toute la maison, un trio et ses quatre calculs, le double ou le presque-double de l’étage du haut, « à moi ».</span></a>
+<a href="traces/lecon_trios_que_je_retrouve.pdf" target="_blank" rel="noopener"><b>📄 Leçon : les trios que je connais, les trios que je retrouve (PDF)</b><span>18 + 2 : je regarde les unités, 8 + 2 = 10. Les grands nombres avec un trio de la maison.</span></a>
+<a href="traces/cartes_trios_maisons_2_a_10.pdf" target="_blank" rel="noopener"><b>📄 Cartes trios à plier, maisons du 2 au 10 (PDF)</b><span>Une page par maison ; « + » sur la base, « − » sur les côtés.</span></a>
+<a href="traces/cartes_trios_maisons_11_a_20.pdf" target="_blank" rel="noopener"><b>📄 Cartes trios à plier, maisons du 11 au 20 (PDF)</b><span>10 + n et les faits de la table, une page par maison.</span></a>
+<a href="traces/tableau_progression_maisons.pdf" target="_blank" rel="noopener"><b>📄 Tableau de progression à colorier (PDF)</b><span>Un triangle par trio : je le colorie quand je le connais sans compter.</span></a>
+<a href="generateur_grilles.html?mode=maisons"><b>Fiches par maisons du nombre</b><span>Trois blocs (j’ajoute, j’enlève, le nombre caché), fiche trios, défis au sablier, grands nombres, maisons des dizaines, aide-mémoire.</span></a>
+<a href="generateur_soutien.html?mode=maisons"><b>Fiches de soutien par maisons</b><span>Avec un coup de pouce : la maison dessinée, le trio caché.</span></a>
+</div>
+
+<h2 class="part">Parcours × (la multiplication)</h2>
+<div class="fois">
+<div class="fx"><b>× Blanche · Table × 2 et doubles</b><span>2 × 7 ; double de 13 · P3</span><a href="generateur_grilles.html?ceinture=x1">Fiches</a><a href="top_chrono.html?ceinture=x1">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x1&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Jaune · Table × 5</b><span>5 × 6 ; … × 5 = 35 · P4</span><a href="generateur_grilles.html?ceinture=x2">Fiches</a><a href="top_chrono.html?ceinture=x2">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x2&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Orange · Table × 3</b><span>3 × 7 ; 18 = 3 × … · P4</span><a href="generateur_grilles.html?ceinture=x3">Fiches</a><a href="top_chrono.html?ceinture=x3">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x3&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Rose · Tables × 6 et × 7</b><span>6 × 4 ; 7 × 8 · P4</span><a href="generateur_grilles.html?ceinture=x4">Fiches</a><a href="top_chrono.html?ceinture=x4">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x4&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Rouge · Table × 4</b><span>4 × 9 ; 28 = 4 × … · P5</span><a href="generateur_grilles.html?ceinture=x5">Fiches</a><a href="top_chrono.html?ceinture=x5">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x5&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Verte · Tables × 8 et × 9</b><span>8 × 6 ; 9 × 7 · P5</span><a href="generateur_grilles.html?ceinture=x6">Fiches</a><a href="top_chrono.html?ceinture=x6">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x6&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Bleue · Multiplier par 10</b><span>72 × 10 · P5</span><a href="generateur_grilles.html?ceinture=x7">Fiches</a><a href="top_chrono.html?ceinture=x7">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x7&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Bleue foncée · Moitiés</b><span>moitié de 26 ; de 470 · P5</span><a href="generateur_grilles.html?ceinture=x8">Fiches</a><a href="top_chrono.html?ceinture=x8">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x8&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Marron · Multiples de 25</b><span>75 = 3 × … · P5</span><a href="generateur_grilles.html?ceinture=x9">Fiches</a><a href="top_chrono.html?ceinture=x9">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x9&onglet=chrono">★ Top Chrono</a></div>
+<div class="fx"><b>× Violette · Distributivité</b><span>13 × 7 = 70 + 21 · P5</span><a href="generateur_grilles.html?ceinture=x10">Fiches</a><a href="top_chrono.html?ceinture=x10">Je m’entraîne</a><a class="star" href="top_chrono.html?ceinture=x10&onglet=chrono">★ Top Chrono</a></div>
+</div>
+
+<h2 class="part">Tous les outils</h2>
+<div class="tools">
+<a href="traces/table_addition_reference.pdf" target="_blank" rel="noopener"><b>📄 Table d’addition de référence (PDF)</b><span>De 0 + 0 à 10 + 10 ; les doubles en gris, le passage de la dizaine en gras.</span></a>
+<a href="traces/table_trios_reference.pdf" target="_blank" rel="noopener"><b>📄 Table des trios de référence (PDF)</b><span>Tous les trios, du tout 2 au tout 18 : pour le nombre caché et pour soustraire.</span></a>
+<a href="traces/cartes_trios_a_plier.pdf" target="_blank" rel="noopener"><b>📄 Cartes trios à plier, + 1 à + 9 (PDF)</b><span>Un triangle par trio, toutes les tables et une page vierge (un fichier par table dans chaque ceinture) : je replie une pointe, je cache un nombre, mon voisin le trouve.</span></a>
+<a href="traces/plie_cache_plus_2_a_9.pdf" target="_blank" rel="noopener"><b>📄 Plie-cache + 2 à + 9 (PDF)</b><span>La table qu’on plie pour cacher : j’apprends, je recopie, je m’entraîne en pliant pour cacher, je m’évalue et je me corrige. 6 séances par feuille, en recto-verso (un fichier par table dans chaque ceinture).</span></a>
+<a href="traces/traces_ecrites_toutes.pdf" target="_blank" rel="noopener"><b>📄 Toutes les traces écrites (PDF)</b><span>Les leçons de chaque stratégie, deux par page A4, à imprimer en noir et blanc.</span></a>
+<a href="top_chrono.html"><b>En ligne : je m’entraîne, ★ Top Chrono</b><span>Les 25 ceintures. Un calcul à la fois sans chrono, les erreurs reviennent ; ou le Top Chrono comme le test, avec chrono, sablier ou sans limite.</span></a>
+<a href="generateur_grilles.html"><b>Générateur de grilles</b><span>Toutes les fiches, avec chrono et corrigé.</span></a>
+<a href="generateur_soutien.html"><b>Générateur de soutien</b><span>Fiches adaptées, sans chrono, avec un coup de pouce.</span></a>
+<a href="module_pont.html"><b>Le pont</b><span>Passer la dizaine : je fais 10 d'abord.</span></a>
+<a href="module_decomposition.html"><b>La décomposition</b><span>46 + 6 = 40 + (6 + 6).</span></a>
+<a href="module_compensation.html"><b>La compensation</b><span>45 + 9 = 45 + 10 − 1.</span></a>
+<a href="module_presque_doubles.html"><b>Les presque-doubles</b><span>6 + 7 = 6 + 6 + 1.</span></a>
+<a href="tni_pont.html"><b>Le pont au TNI</b><span>8 + 5 = 8 + 2 + 3 : je fais 10 d'abord, en grand pour la classe.</span></a>
+<a href="tni_decomposition.html"><b>La décomposition au TNI</b><span>46 + 6 = 40 + (6 + 6), en grand pour la classe.</span></a>
+<a href="tni_compensation.html"><b>La compensation au TNI</b><span>45 + 9 = 45 + 10 − 1, en grand pour la classe.</span></a>
+<a href="tni_presque_doubles.html"><b>Les presque-doubles au TNI</b><span>6 + 7 = 6 + 6 + 1, en grand pour la classe.</span></a>
+<a href="tni_terme_manquant.html"><b>Le nombre caché</b><span>7 + … = 12 : cubes, droite, trio, tableau des nombres (au TNI).</span></a>
+<a href="tni_plus_moins_1.html"><b>J'ajoute et j'enlève 1</b><span>47 + 1, 39 + 1 = 40, 40 − 1 = 39 : cubes, tableau des nombres, dizaines et unités (au TNI).</span></a>
+<a href="tni_plus_moins_10.html"><b>J'ajoute et j'enlève 10</b><span>47 + 10, 63 − 10 : cubes, tableau des nombres, dizaines et unités (au TNI).</span></a>
+<a href="tni_reculer.html"><b>Je recule jusqu'à la dizaine</b><span>23 − 6 = 23 − 3 − 3 : cubes, droite, boîtes de 10, puis la maison du 10 (au TNI).</span></a>
+</div>
+
+<p class="note">Aucun compte, aucune donnée envoyée : les fiches se fabriquent dans le navigateur, et les étoiles du Top Chrono restent sur l'appareil (simple comptage anonyme des visites).</p>
+<footer>Eautsu · contenu sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a> · jsPDF (MIT)</footer>
+
+<script data-goatcounter="https://euryale.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

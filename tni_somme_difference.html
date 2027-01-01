@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deux nombres : les dizaines, puis les unités — TNI</title>
+<style>
+/* Page TNI de la ceinture Dorée (31/12/2026) : somme et différence de deux nombres à deux chiffres.
+   J'ajoute : dizaines avec dizaines, unités avec unités, puis je rassemble. J'enlève : les dizaines, puis les unités.
+   Les étapes apparaissent une par une. Rien n'est chargé depuis internet. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Arial,Helvetica,sans-serif;background:#f6f4ec;color:#1f2a22;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#1d3b26;color:#fff;flex-wrap:wrap}
+header h1{font:600 28px Georgia,serif;margin:0 12px 0 0}
+.btn{font:700 22px Arial;border:2px solid #cfe3c3;background:#fff;color:#1d3b26;border-radius:14px;padding:10px 18px;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.on{background:#cfe3c3}
+.btn.big{background:#e3b23c;border-color:#e3b23c;color:#1f2a22}
+main{flex:1;display:flex;flex-direction:column;align-items:center;gap:16px;padding:18px}
+#calc{font-size:76px;font-weight:700;letter-spacing:1px}
+.carte{background:#fff;border:2px solid #dcd8c8;border-radius:18px;padding:14px 22px;width:min(1100px,96%)}
+#blocs{display:flex;justify-content:center;gap:40px;align-items:flex-end;min-height:120px;flex-wrap:wrap}
+.groupe{display:flex;gap:6px;align-items:flex-end}
+.barre{width:20px;height:100px;border:3px solid #1f2a22;border-radius:4px;background:#1f2a22}
+.cube{width:20px;height:20px;border:3px solid #1f2a22;border-radius:3px;background:#1f2a22}
+.b .barre,.b .cube{background:#fff}
+.x{opacity:.25;border-style:dashed}
+.op{font-size:54px;font-weight:700}
+#etapes{font-size:44px;line-height:1.6;font-weight:700}
+#etapes div{opacity:.1;transition:opacity .25s;cursor:pointer}
+#etapes div.vu{opacity:1}
+#etapes small{font-size:24px;color:#55624f;font-weight:600;margin-right:14px}
+#consigne{font-size:24px;color:#2f6b3a;font-weight:700}
+.mini{font-size:15px;color:#cfe3c3}
+</style>
+</head>
+<body>
+<header>
+  <h1>Deux nombres</h1>
+  <button class="btn on" id="bAdd">J’ajoute</button>
+  <button class="btn" id="bSub">J’enlève</button>
+  <button class="btn" id="bPas">Avec passage</button>
+  <button class="btn big" id="bNew">Nouveau calcul</button>
+  <span class="mini">Touche une étape pour la montrer</span>
+</header>
+<main>
+  <div id="calc"></div>
+  <div class="carte"><div id="blocs"></div></div>
+  <div class="carte"><div id="etapes"></div></div>
+  <div id="consigne"></div>
+</main>
+<script>
+const S={op:'+',pas:false,a:34,b:25};
+const $=id=>document.getElementById(id), ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function tirer(){   // comme la fiche du générateur : nombres à deux chiffres, résultat ≤ 99, pas d'unités nulles ni de somme d'unités égale à 10
+  let a,b,g=0;
+  if(S.op==='+') do{ a=ri(12,79); b=ri(11,59); g++; }while(g<999&&(a+b>99||a%10===0||b%10===0||((a%10+b%10>10)!==S.pas)||a%10+b%10===10));
+  else do{ a=ri(31,98); b=ri(11,a-11); g++; }while(g<999&&(a%10===0||b%10===0||((a%10<b%10)!==S.pas)||a%10===b%10));
+  S.a=a; S.b=b; draw();
+}
+const D=n=>Math.floor(n/10)*10, U=n=>n%10;
+function base(n,cls){ return `<div class="groupe ${cls}">${Array(Math.floor(n/10)).fill('<div class="barre"></div>').join('')}${Array(n%10).fill('<div class="cube"></div>').join('')}</div>`; }
+function draw(){
+  const {a,b,op}=S, r=op==='+'?a+b:a-b;
+  $('bAdd').classList.toggle('on',op==='+'); $('bSub').classList.toggle('on',op==='-'); $('bPas').classList.toggle('on',S.pas);
+  $('calc').textContent=`${a} ${op==='+'?'+':'−'} ${b} = ?`;
+  $('blocs').innerHTML = base(a,'') + `<span class="op">${op==='+'?'+':'−'}</span>` + base(b,'b');
+  let E;
+  if(op==='+'){ const d=D(a)+D(b), u=U(a)+U(b);
+    E=[['Les dizaines',`${D(a)} + ${D(b)} = ${d}`],['Les unités',`${U(a)} + ${U(b)} = ${u}`],['Je rassemble',`${d} + ${u} = ${r}`]];
+    $('consigne').textContent = u>10 ? 'Les unités font plus de 10 : j’ai une dizaine de plus.' : 'Dizaines avec dizaines, unités avec unités.';
+  } else { const m=a-D(b);
+    E = U(a)<U(b) ? [['J’enlève les dizaines',`${a} − ${D(b)} = ${m}`],['Je recule jusqu’à la dizaine',`${m} − ${U(m)} = ${D(m)}`],[`Il reste ${U(b)-U(m)} à enlever`,`${D(m)} − ${U(b)-U(m)} = ${r}`]]
+      : [['J’enlève les dizaines',`${a} − ${D(b)} = ${m}`],['J’enlève les unités',`${m} − ${U(b)} = ${r}`]];
+    $('consigne').textContent = U(a)<U(b) ? 'Pas assez d’unités : je recule jusqu’à la dizaine, puis j’enlève le reste.' : 'J’enlève les dizaines, puis les unités.';
+  }
+  $('etapes').innerHTML=E.map(([t,c],k)=>`<div data-k="${k}"><small>${t}</small>${c}</div>`).join('') + `<div data-k="r"><small>Donc</small>${a} ${op==='+'?'+':'−'} ${b} = ${r}</div>`;
+}
+$('bAdd').onclick=()=>{S.op='+'; tirer();}; $('bSub').onclick=()=>{S.op='-'; tirer();}; $('bPas').onclick=()=>{S.pas=!S.pas; tirer();}; $('bNew').onclick=tirer;
+$('etapes').onclick=e=>{const d=e.target.closest('div[data-k]'); if(d) d.classList.add('vu');};
+const q=new URLSearchParams(location.search);
+if(/^\d\d$/.test(q.get('a')||'')&&/^\d\d$/.test(q.get('b')||'')){ S.a=+q.get('a'); S.b=+q.get('b'); if(q.get('op')==='-') S.op='-'; S.pas=S.op==='+'?U(S.a)+U(S.b)>10:U(S.a)<U(S.b); draw(); } else draw();
+</script>
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!--retour-menu--><a href="index.html" id="retour-menu" title="Retour au menu des ceintures" aria-label="Retour au menu des ceintures"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<style>#retour-menu{position:fixed;right:6px;bottom:3px;z-index:9999;width:28px;height:28px;border-radius:50%;background:#fff;color:#1d2433;border:2px solid #1d2433;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);text-decoration:none}#retour-menu:hover{background:#1d2433;color:#fff}@media print{#retour-menu{display:none!important}}</style>
+</body>
+</html>
